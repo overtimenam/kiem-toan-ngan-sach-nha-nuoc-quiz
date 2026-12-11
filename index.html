@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm môn Kiểm toán ngân sách nhà nước</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+  header {
+    text-align: center;
+    padding: 28px 0 20px;
+  }
+  header h1 {
+    font-size: 1.75rem;
+    color: var(--primary-dark);
+    margin-bottom: 6px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    background: var(--card);
+    padding: 14px 18px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-bottom: 24px;
+  }
+  .toolbar .info {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .toolbar .info strong { color: var(--primary); }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); }
+  .btn-outline:hover { background: #eff6ff; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #15803d; }
+  .progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), #60a5fa);
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .question-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 22px 22px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .question-card.answered-correct { border-color: #86efac; background: #f0fdf4; }
+  .question-card.answered-wrong { border-color: #fca5a5; background: #fef2f2; }
+  .q-num {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: white;
+  }
+  .option:hover:not(.disabled) { border-color: #93c5fd; background: #f0f9ff; }
+  .option.selected { border-color: var(--primary); background: #eff6ff; }
+  .option.correct-opt { border-color: var(--success); background: #dcfce7; }
+  .option.wrong-opt { border-color: var(--danger); background: #fee2e2; }
+  .option.disabled { cursor: default; opacity: 0.95; }
+  .option input { margin-top: 3px; accent-color: var(--primary); }
+  .opt-label {
+    font-weight: 700;
+    color: var(--primary);
+    min-width: 22px;
+  }
+  .feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .feedback.bad { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .score-panel {
+    display: none;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    margin-bottom: 24px;
+  }
+  .score-panel.show { display: block; }
+  .score-big {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.1;
+  }
+  .score-label { color: var(--muted); margin-bottom: 16px; }
+  .score-detail {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+  .score-item {
+    background: #f1f5f9;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+  }
+  .score-item .num { font-weight: 700; font-size: 1.3rem; display: block; }
+  .wrong-list {
+    text-align: left;
+    margin-top: 20px;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  .wrong-item {
+    background: #fef2f2;
+    border-left: 4px solid var(--danger);
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+  }
+  .footer-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  #quiz-area { display: block; }
+  #quiz-area.hidden { display: none; }
+  .start-screen {
+    text-align: center;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 40px 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+  .start-screen h2 { margin-bottom: 12px; color: var(--primary-dark); }
+  .start-screen p { color: var(--muted); margin-bottom: 24px; max-width: 480px; margin-left: auto; margin-right: auto; }
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.4rem; }
+    .question-card { padding: 16px; }
+    .q-text { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>📚 Trắc nghiệm môn Kiểm toán ngân sách nhà nước</h1>
+    <p>Tổng quan • Quy trình kiểm toán • Báo cáo quyết toán • Kiểm toán hoạt động</p>
+  </header>
+
+  <div id="start-screen" class="start-screen">
+    <h2>Sẵn sàng ôn tập?</h2>
+    <p>Chọn số câu muốn ôn mỗi lần. Hệ thống sẽ lấy ngẫu nhiên từ ngân hàng <strong id="bank-count">193 câu hỏi</strong>. Đáp án A/B/C/D được đảo ngẫu nhiên. Chọn đáp án xong sẽ hiện ngay kết quả đúng/sai. Nộp bài để xem điểm tổng và các câu sai.</p>
+
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin: 24px 0 28px;">
+      <button class="btn-outline" onclick="startQuiz(15)" style="min-width:110px; padding:14px 18px;">
+        <div style="font-size:1.4rem; font-weight:800;">15</div>
+        <div style="font-size:0.85rem; font-weight:500;">câu · nhanh</div>
+      </button>
+      <button class="btn-outline" onclick="startQuiz(30)" style="min-width:110px; padding:14px 18px;">
+        <div style="font-size:1.4rem; font-weight:800;">30</div>
+        <div style="font-size:0.85rem; font-weight:500;">câu · vừa</div>
+      </button>
+      <button class="btn-primary" onclick="startQuiz(45)" style="min-width:110px; padding:14px 18px;">
+        <div style="font-size:1.4rem; font-weight:800;">45</div>
+        <div style="font-size:0.85rem; font-weight:500;">câu · đầy đủ</div>
+      </button>
+      <button class="btn-outline" onclick="startQuiz(70)" style="min-width:110px; padding:14px 18px;">
+        <div style="font-size:1.4rem; font-weight:800;">70</div>
+        <div style="font-size:0.85rem; font-weight:500;">câu · chuyên sâu</div>
+      </button>
+      <button class="btn-outline" onclick="startQuiz(ALL_QUESTIONS.length)" style="min-width:110px; padding:14px 18px;">
+        <div style="font-size:1.4rem; font-weight:800;" id="all-count">193</div>
+        <div style="font-size:0.85rem; font-weight:500;">câu · toàn bộ</div>
+      </button>
+    </div>
+  </div>
+
+  <div id="quiz-area" class="hidden">
+    <div class="toolbar">
+      <div class="info">Câu <strong id="answered-count">0</strong> / <strong id="total-count">45</strong> đã trả lời</div>
+      <button class="btn-outline" onclick="startQuiz()">🔄 Đề mới</button>
+      <button class="btn-success" id="submit-btn" onclick="submitQuiz()">✅ Nộp bài & Chấm điểm</button>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div id="questions-container"></div>
+    <div class="footer-actions">
+      <button class="btn-success" onclick="submitQuiz()">✅ Nộp bài & Chấm điểm</button>
+      <button class="btn-outline" onclick="startQuiz()">🔄 Làm đề mới</button>
+    </div>
+  </div>
+
+  <div id="score-panel" class="score-panel">
+    <div class="score-big" id="score-percent">0%</div>
+    <div class="score-label">Điểm của bạn</div>
+    <div class="score-detail">
+      <div class="score-item"><span class="num" id="score-correct">0</span>Đúng</div>
+      <div class="score-item"><span class="num" id="score-wrong">0</span>Sai</div>
+      <div class="score-item"><span class="num" id="score-total">0</span>Tổng câu</div>
+    </div>
+    <div id="wrong-section" style="display:none;">
+      <h3 style="margin:16px 0 10px;color:var(--danger);">Các câu trả lời sai:</h3>
+      <div class="wrong-list" id="wrong-list"></div>
+    </div>
+    <div class="footer-actions">
+      <button class="btn-primary" onclick="startQuiz()">🔄 Làm đề mới</button>
+      <button class="btn-outline" onclick="reviewQuiz()">📋 Xem lại bài làm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== NGÂN HÀNG CÂU HỎI ========== */
+/* Mỗi câu có: q, options (4 phương án, phần tử đầu là đáp án đúng), answer tự động = options[0] */
+const questionsRaw = [
+  /* ===== PHẦN TỔNG HỢP ===== */
+  { q: 'Trưởng đoàn kiểm toán có trách nhiệm gì trong việc xét duyệt dự thảo báo cáo kiểm toán?', options: ['Là người ký duyệt dự thảo báo cáo.', 'Chủ trì họp xét duyệt dự thảo báo cáo kiểm toán cùng với các tổ chuyên môn và đại diện đơn vị chức năng.', 'Yêu cầu đơn vị được kiểm toán cung cấp thêm các báo cáo tài chính.', 'Đưa ra các kết luận kiểm toán mới hoàn toàn.'] },
+  { q: 'Mục đích của việc xét duyệt dự thảo báo cáo kiểm toán là gì?', options: ['Đánh giá toàn diện nội dung, hình thức trình bày, mức độ hợp lý của các kết luận, kiến nghị.', 'Chỉ kiểm tra lại các phép tính số học trong báo cáo.', 'Đảm bảo tính bí mật của thông tin kiểm toán.', 'Tăng cường tính cạnh tranh giữa các đơn vị được kiểm toán.'] },
+  { q: 'Trong kiểm toán NSNN, sau khi hoàn thành giai đoạn thực hiện kiểm toán, bước tiếp theo trong quy trình là gì?', options: ['Chuẩn bị kiểm toán.', 'Lập kế hoạch kiểm toán chi tiết.', 'Theo dõi sau kiểm toán.', 'Lập và gửi báo cáo kiểm toán.'] },
+  { q: 'Giai đoạn theo dõi sau kiểm toán nhằm mục đích gì?', options: ['Lập kế hoạch cho các cuộc kiểm toán tiếp theo.', 'Đánh giá lại hiệu quả của các quy trình kiểm toán đã thực hiện.', 'Theo dõi việc thực hiện kết luận, kiến nghị kiểm toán của đơn vị được kiểm toán.', 'Cung cấp các khóa đào tạo nâng cao nghiệp vụ cho kiểm toán viên.'] },
+  { q: 'Kiểm toán nhà nước trên thế giới ra đời gắn liền với:', options: ['Sự phát triển của nhà nước pháp quyền và yêu cầu giám sát ngân khố công', 'Hoạt động của các doanh nghiệp nhà nước', 'Sự phát triển của thị trường chứng khoán', 'Quản lý tài chính gia đình'] },
+  { q: 'Kiểm toán nhà nước Việt Nam được tổ chức theo mô hình nào?', options: ['Tòa án kiểm toán như Pháp', 'Tập trung thống nhất, trực thuộc Quốc hội', 'Hội đồng kiểm toán như Nhật Bản', 'Thuộc Chính phủ như một Bộ'] },
+  { q: 'Cơ cấu tổ chức của Kiểm toán nhà nước Việt Nam KHÔNG bao gồm đơn vị nào?', options: ['Công ty kiểm toán độc lập', 'Các đơn vị tham mưu giúp việc', 'Các Kiểm toán nhà nước chuyên ngành', 'Các Kiểm toán nhà nước khu vực'] },
+  { q: 'Nguyên tắc cốt lõi trong cơ cấu tổ chức cơ quan kiểm toán nhà nước là:', options: ['Trực thuộc Chính phủ để linh hoạt trong điều hành ngân sách', 'Đặt dưới sự quản lý của Bộ Tài chính', 'Hoạt động theo cơ chế thị trường', 'Bảo đảm tính độc lập, chuyên môn hóa, kiểm soát chất lượng và phối hợp hiệu quả'] },
+  { q: 'Kiểm toán nhà nước Việt Nam có chức năng chính là:', options: ['Kiểm tra, xác nhận, đánh giá và tư vấn về quản lý, sử dụng tài chính công, tài sản công', 'Cấp vốn cho doanh nghiệp nhà nước', 'Quyết định chi tiêu ngân sách', 'Thu thuế trực tiếp từ người dân'] },
+  { q: 'Một trong những nhiệm vụ cơ bản của Kiểm toán nhà nước là:', options: ['Quyết định chính sách tài khóa', 'Quản lý thuế nội địa', 'Lập và thực hiện kế hoạch kiểm toán hàng năm', 'Xây dựng luật ngân sách'] },
+  { q: 'Kiểm toán nhà nước có quyền yêu cầu đơn vị được kiểm toán?', options: ['Cung cấp đầy đủ, chính xác và kịp thời thông tin, tài liệu liên quan', 'Hỗ trợ nhân lực cho đoàn kiểm toán', 'Chia sẻ lợi nhuận hoạt động', 'Góp vốn vào cơ quan kiểm toán'] },
+  { q: 'Một trong các quyền quan trọng của Kiểm toán nhà nước là:', options: ['Quyết định miễn thuế cho doanh nghiệp', 'Phát hành trái phiếu chính phủ', 'Quyết định mức lương tối thiểu', 'Kiến nghị cơ quan có thẩm quyền xử lý vi phạm phát hiện được qua kiểm toán'] },
+  { q: 'Kiểm toán nhà nước Việt Nam có thể ủy thác kiểm toán cho ai?', options: ['Doanh nghiệp kiểm toán nhưng vẫn chịu trách nhiệm về kết quả', 'Các cơ quan hành pháp địa phương', 'Các ngân hàng thương mại', 'Các tổ chức phi chính phủ'] },
+  { q: 'Lĩnh vực kiểm toán trọng tâm của Kiểm toán nhà nước là:', options: ['Ngân sách nhà nước', 'Bảo hiểm y tế cá nhân', 'Công chức nhà nước', 'Hoạt động ngoại thương tư nhân'] },
+  { q: 'Kiểm toán nhà nước là công cụ quan trọng đảm bảo các yếu tố nào trong quản lý tài chính công?', options: ['Tốc độ xử lý, chi phí và lợi nhuận.', 'Tính minh bạch, trách nhiệm giải trình và hiệu quả.', 'Sự cạnh tranh, đổi mới và hội nhập.', 'Tính linh hoạt, hiệu lực và hiệu quả.'] },
+  { q: 'Tại Việt Nam, sự ra đời và phát triển của Kiểm toán Nhà nước gắn liền với:', options: ['Nhu cầu quản lý tài nguyên thiên nhiên.', 'Yêu cầu hội nhập quốc tế về khoa học kỹ thuật.', 'Tiến trình đổi mới và hoàn thiện thể chế tài chính công', 'Sự phát triển của các tập đoàn kinh tế tư nhân.'] },
+  { q: 'Theo Luật Kiểm toán nhà nước Việt Nam, chức năng của Kiểm toán Nhà nước là gì?', options: ['Thực hiện kiểm toán hoạt động nhằm đánh giá tính kinh tế, hiệu quả, hiệu lực trong sử dụng ngân sách.', 'Tư vấn, kiến nghị và hỗ trợ cơ quan lập pháp trong hoạch định chính sách tài khóa.', 'Kiểm tra, xác nhận, đánh giá và tư vấn về việc quản lý, sử dụng tài chính công và tài sản công.', 'Kiểm toán tuân thủ việc chấp hành pháp luật, quy định trong quản lý tài chính.'] },
+  { q: 'Nhiệm vụ nào sau đây KHÔNG phải là nhiệm vụ của Kiểm toán Nhà nước Việt Nam theo Luật Kiểm toán Nhà nước?', options: ['Kiểm toán các doanh nghiệp tư nhân không sử dụng vốn nhà nước.', 'Lập và thực hiện kế hoạch kiểm toán.', 'Báo cáo và công khai kết quả kiểm toán.', 'Theo dõi, kiểm tra và xử lý sau kiểm toán.'] },
+  { q: 'Mục tiêu của kiểm toán đầu tư xây dựng cơ bản là gì?', options: ['Chỉ tập trung vào việc xác định tính trung thực của báo cáo tài chính', 'Đánh giá việc tuân thủ quy định pháp luật trong quá trình lập, thực hiện và thanh quyết toán các dự án; đồng thời phân tích hiệu quả, tính kinh tế và khả năng bền vững.', 'Đảm bảo doanh nghiệp nhà nước hoạt động hiệu quả và sinh lời.', 'Đánh giá chất lượng xây dựng công trình'] },
+  { q: 'Lĩnh vực kiểm toán các chương trình đặc biệt như quốc phòng, an ninh và dự trữ quốc gia đòi hỏi:', options: ['Quy trình kiểm toán chặt chẽ và tuân thủ nghiêm ngặt các quy định về bảo mật.', 'Chỉ kiểm tra các khoản chi thường xuyên.', 'Mức độ công khai, minh bạch cao nhất.', 'Chỉ áp dụng cho các đơn vị hành chính sự nghiệp.'] },
+  { q: 'Mục tiêu của Kiểm toán ngân sách công là:', options: ['Đầu tư vốn cho doanh nghiệp nhà nước', 'Quản lý ngân hàng trung ương', 'Phát hành trái phiếu chính phủ', 'Đảm bảo tính trung thực, tuân thủ và hiệu quả sử dụng nguồn lực công'] },
+  { q: 'Kiểm toán ngân sách nhà nước góp phần:', options: ['Tăng cường minh bạch, trách nhiệm giải trình và kỷ luật tài khóa', 'Phát hành tiền tệ', 'Định hướng chính sách tiền tệ', 'Quản lý giá cả thị trường'] },
+  { q: 'Phạm vi kiểm toán ngân sách nhà nước bao gồm:', options: ['Chỉ lập dự toán', 'Toàn bộ chu trình từ lập dự toán đến quyết toán Ngân sách nhà nước', 'Chỉ quyết toán', 'Chỉ phân bổ ngân sách'] },
+  { q: 'Kiểm toán tuân thủ chủ yếu nhằm:', options: ['Đánh giá sự chấp hành pháp luật, chính sách và quy định tài chính – ngân sách', 'Phân tích chi phí – lợi ích xã hội', 'Tổ chức kế toán cho doanh nghiệp', 'Thẩm định dự án tư nhân'] },
+  { q: 'Đối tượng của kiểm toán ngân sách trung ương ở Việt Nam:', options: ['Các hộ kinh doanh cá thể', 'Các bộ, cơ quan ngang bộ và cơ quan thuộc Chính phủ', 'Doanh nghiệp FDI', 'Công ty cổ phần'] },
+  { q: 'Kiểm toán ngân sách địa phương ở Việt Nam áp dụng cho:', options: ['Các cấp tỉnh, huyện, xã', 'Chỉ cấp xã', 'Chỉ cấp tỉnh', 'Chỉ cấp huyện'] },
+  { q: 'Nguyên tắc cốt lõi trong kiểm toán ngân sách nhà nước là:', options: ['Phục vụ cho hoạt động của Chính phủ', 'Giao quyền cho Bộ Tài chính', 'Linh hoạt theo ý chí đơn vị được kiểm toán', 'Độc lập, khách quan, tuân thủ pháp luật và đảm bảo trách nhiệm giải trình'] },
+  { q: 'Cơ sở pháp lý của kiểm toán ngân sách nhà nước tại Việt Nam bao gồm hai hệ thống chính là:', options: ['Hệ thống chuẩn mực kiểm toán nhà nước và hệ thống văn bản quy phạm pháp luật hướng dẫn kiểm toán ngân sách nhà nước.', 'Hiến pháp và Luật Kiểm toán nhà nước.', 'Chuẩn mực kiểm toán quốc tế ISSAI và Luật Ngân sách nhà nước.', 'Các quy định pháp lý chuyên ngành về ngân sách, kế toán công, tài chính công.'] },
+  { q: 'Tiêu chí “thu đúng đối tượng, đúng chế độ, đúng pháp luật” trong kiểm toán thu NSĐP tương ứng gần nhất với cơ sở dẫn liệu nào sau đây?', options: ['Tính đầy đủ', 'Tính kịp thời', 'Quyền và nghĩa vụ', 'Tính chính xác'] },
+  { q: 'Trường hợp nào sau đây là vi phạm tính đầy đủ trong thu NSĐP?', options: ['Thu phí cao hơn mức HĐND quy định', 'Không thu tiền thuê đất đối với diện tích đã cho thuê', 'Ghi sai tiểu mục MLNS', 'Nộp tiền thuế chậm vào Kho bạc'] },
+  { q: 'Nguồn số liệu gốc và quan trọng nhất để kiểm toán thu NSĐP là:', options: ['Sổ tổng hợp của Sở Tài chính', 'Báo cáo quyết toán của UBND', 'Sổ theo dõi thu của Kho bạc Nhà nước', 'Báo cáo thu của cơ quan Thu'] },
+  { q: 'Lỗi phổ biến khi kiểm toán thu tiền sử dụng đất là:', options: ['Thu sai đối tượng miễn giảm', 'Xác định sai đơn giá đất', 'Thu chậm tiền phạt', 'Ghi nhận sai kỳ kế toán'] },
+  { q: 'Việc ghi nhầm “thu phí” thành “thu sự nghiệp” chủ yếu vi phạm tiêu chí nào?', options: ['Tính đầy đủ', 'Phân loại đúng MLNS', 'Tính kịp thời', 'Tính hợp pháp'] },
+  { q: 'Căn cứ pháp lý chung quan trọng nhất khi kiểm toán thu NSĐP là:', options: ['Luật Quản lý thuế 2019', 'Luật Ngân sách Nhà nước 2015', 'Thông tư 80/2021/TT-BTC', 'Luật Phí và Lệ phí 2015'] },
+  { q: 'Thủ tục kiểm toán phổ biến nhất trong kiểm toán thu NSĐP là:', options: ['Phỏng vấn cán bộ thu', 'Quan sát thực địa', 'Đối chiếu, khớp đúng số liệu', 'Gửi thư xác nhận'] },
+  { q: 'Chênh lệch số thu thuế giữa Thuế và Kho bạc thường xuất phát từ nguyên nhân nào?', options: ['Sai MLNS', 'Chậm nộp tiền thuế', 'Sai đơn giá tính thuế', 'Thu sai đối tượng'] },
+  { q: 'Chi ngân sách không đúng dự toán được HĐND phê chuẩn vi phạm tiêu chí nào?', options: ['Tính đầy đủ', 'Tính chính xác', 'Đúng thẩm quyền, mục tiêu chi', 'Tính tiết kiệm'] },
+  { q: 'Việc sử dụng kinh phí sự nghiệp để chi đầu tư xây dựng cơ bản là:', options: ['Chi sai định mức', 'Chi sai mục tiêu, sai bản chất', 'Chi vượt dự toán', 'Chi không có chứng từ'] },
+  { q: 'Nghiệm thu khống khối lượng trong XDCB vi phạm chủ yếu tiêu chí nào?', options: ['Tính đầy đủ', 'Tính có thật', 'Tính kịp thời', 'Tính tiết kiệm'] },
+  { q: 'Áp giá mua sắm tài sản công cao hơn giá thị trường là vi phạm:', options: ['Tính chính xác', 'Tính kinh tế', 'Tính đầy đủ', 'Tính hợp pháp'] },
+  { q: 'Nguồn tài liệu chính để kiểm toán chi NSĐP là:', options: ['Báo cáo của đơn vị dự toán', 'Sổ kế toán của Sở Tài chính', 'Hồ sơ quyết toán dự án', 'Sổ và chứng từ tại Kho bạc Nhà nước'] },
+  { q: 'Chi hội nghị vượt định mức quy định là vi phạm:', options: ['Tính hiệu lực', 'Tính tuân thủ', 'Tính đầy đủ', 'Tính kịp thời'] },
+  { q: 'Lỗi hạch toán sai MLNS dẫn đến:', options: ['Làm sai lệch báo cáo quyết toán', 'Làm tăng chi ngân sách', 'Làm thất thoát tiền', 'Làm chậm giải ngân'] },
+  { q: 'Thủ tục quan trọng khi kiểm toán chi đầu tư XDCB là:', options: ['Gửi thư xác nhận', 'Phỏng vấn cán bộ tài chính', 'Đối chiếu khối lượng nghiệm thu với thực tế', 'So sánh số liệu kế hoạch'] },
+  { q: 'Chuyển nguồn chi NSNN sai đối tượng thường nhằm mục đích:', options: ['Tăng hiệu quả sử dụng vốn', 'Đảm bảo tiến độ dự án', 'Giảm thủ tục hành chính', 'Tránh bị thu hồi kinh phí'] },
+  { q: 'Thanh toán dựa trên hóa đơn sao chụp vi phạm tiêu chí nào?', options: ['Tính đầy đủ', 'Tính hợp pháp của chứng từ', 'Tính tiết kiệm', 'Tính hiệu quả'] },
+  { q: 'Nhóm tiêu chí đặc trưng nhất của kiểm toán hoạt động NSNN tại Việt Nam là:', options: ['5E', '6E', '8E', '3E'] },
+  { q: 'So sánh đơn giá mua sắm với giá thị trường nhằm đánh giá:', options: ['Hiệu quả', 'Hiệu lực', 'Kinh tế', 'Công bằng'] },
+  { q: 'Với cùng mức kinh phí, địa phương A tạo ra nhiều đầu ra hơn địa phương B. Đây là đánh giá về:', options: ['Kinh tế', 'Hiệu quả', 'Hiệu lực', 'Bền vững'] },
+  { q: 'Chương trình đạt đủ đầu ra nhưng không đạt mục tiêu xã hội đề ra được đánh giá là:', options: ['Không kinh tế', 'Không hiệu quả', 'Kém hiệu lực', 'Không hợp pháp'] },
+  { q: 'Công suất sử dụng tài sản công rất thấp phản ánh:', options: ['Kém kinh tế', 'Kém hiệu quả', 'Kém hiệu lực', 'Thiếu công bằng'] },
+  { q: 'Thủ tục đặc trưng của kiểm toán hoạt động mà kiểm toán tuân thủ ít sử dụng là:', options: ['Đối chiếu số liệu', 'Kiểm tra chứng từ', 'Khảo sát thực địa', 'Kiểm tra pháp lý'] },
+  { q: 'Việc mua sắm vượt nhu cầu thực tế phản ánh:', options: ['Thiếu hiệu lực', 'Thiếu hiệu quả', 'Không kinh tế', 'Không bền vững'] },
+  { q: 'Phân tích nguyên nhân không đạt mục tiêu nhằm mục đích:', options: ['Phát hiện sai phạm tài chính', 'Xác định trách nhiệm pháp lý', 'Đưa ra khuyến nghị cải thiện', 'Điều chỉnh báo cáo quyết toán'] },
+  { q: 'Chỉ tiêu KPIs trong kiểm toán hoạt động chủ yếu dùng để:', options: ['Kiểm tra tính hợp pháp', 'Đánh giá đầu ra – kết quả – tác động', 'Soát xét chứng từ', 'Đối chiếu số liệu kế toán'] },
+  { q: 'Nguyên tắc “trọng yếu và rủi ro” trong kiểm toán báo cáo quyết toán ngân sách nhà nước có nghĩa là:', options: ['Kiểm toán tập trung vào các khoản mục, nghiệp vụ có khả năng ảnh hưởng đáng kể đến tính trung thực, hợp lý của báo cáo', 'Kiểm toán tất cả các nghiệp vụ phát sinh mà không phân biệt mức độ', 'Chỉ kiểm tra các khoản mục đã được thanh tra trước đó', 'Chỉ dựa vào báo cáo của đơn vị kiểm toán nội bộ'] },
+  { q: 'Thủ tục phân tích trong kiểm toán báo cáo quyết toán ngân sách nhà nước thường được sử dụng để:', options: ['So sánh số liệu giữa dự toán, thực hiện và quyết toán nhằm phát hiện biến động bất thường', 'Kiểm tra tính pháp lý của văn bản pháp luật', 'Đánh giá năng lực quản lý của lãnh đạo', 'Đối chiếu tên các đơn vị được kiểm toán'] },
+  { q: 'Khi kiểm toán báo cáo quyết toán chi đầu tư phát triển, kiểm toán viên cần lưu ý:', options: ['Mức độ hài lòng của người dân', 'Ý kiến đánh giá của chủ đầu tư', 'Tính hợp pháp, hợp lý và hiệu quả của việc sử dụng vốn đầu tư', 'Thông tin truyền thông về dự án'] },
+  { q: 'Báo cáo quyết toán ngân sách trung ương trình cơ quan nào xét duyệt trước khi công khai tới nhân dân:', options: ['Chính phủ', 'Thủ tướng Chính phủ', 'Bộ Tài chính', 'Quốc hội'] },
+  { q: 'Đối với cấp địa phương, báo cáo quyết toán ngân sách được trình cơ quan xét duyệt:', options: ['Hội đồng nhân dân cùng cấp', 'Ủy ban nhân dân cấp huyện', 'Bộ Tài chính', 'Thanh tra tỉnh'] },
+  { q: 'Khi phát hiện sai sót trọng yếu trong báo cáo quyết toán ngân sách, kiểm toán viên cần:', options: ['Tự động điều chỉnh số liệu báo cáo', 'Bỏ qua nếu không ảnh hưởng đến kết quả chung', 'Ghi nhận trong biên bản, kiến nghị xử lý và nêu rõ trong báo cáo kiểm toán', 'Thông báo cho đơn vị sau khi Quốc hội/Hội đồng nhân dân đã phê chuẩn'] },
+  { q: 'Thủ tục kiểm toán thường được sử dụng nhiều nhất trong kiểm toán quyết toán ngân sách nhà nước là', options: ['Phỏng vấn xã hội học', 'Kiểm tra chi tiết chứng từ, đối chiếu sổ sách, thực hiện thủ tục phân tích', 'Quan sát hành vi cán bộ tài chính', 'Thống kê mô tả đơn giản'] },
+  { q: 'Ý nghĩa quan trọng nhất của kiểm toán báo cáo quyết toán ngân sách nhà nước là:', options: ['Góp phần tăng cường tính minh bạch, kỷ luật tài chính và nâng cao hiệu quả quản lý, sử dụng ngân sách', 'Đảm bảo cho đơn vị được kiểm toán đạt thành tích thi đua', 'Hỗ trợ xây dựng chiến lược kinh doanh dài hạn', 'Cung cấp thông tin để xét duyệt hồ sơ vay vốn ngân hàng'] },
+  { q: 'Báo cáo quyết toán ngân sách địa phương hằng năm do cơ quan nào lập:', options: ['Hội đồng nhân dân cùng cấp', 'Kiểm toán Nhà nước', 'Ủy ban nhân dân cùng cấp', 'Thanh tra tỉnh'] },
+  { q: 'Báo cáo quyết toán ngân sách địa phương được cơ quan nào xét duyệt:', options: ['Hội đồng nhân dân cùng cấp', 'Ủy ban nhân dân tỉnh', 'Bộ Tài chính', 'Kiểm toán Nhà nước'] },
+  { q: 'Báo cáo kiểm toán quyết toán ngân sách địa phương do cơ quan nào thực hiện', options: ['Kiểm toán Nhà nước', 'Thanh tra Chính phủ', 'Sở Tài chính', 'Ban Kinh tế - Ngân sách Hội đồng nhân dân'] },
+  { q: 'Nếu ngân sách của tỉnh không nằm trong kế hoạch kiểm toán của Kiểm toán Nhà nước, thì Hội đồng nhân dân tỉnh:', options: ['Không được phép phê chuẩn quyết toán ngân sách', 'Phải chờ kết quả kiểm toán mới phê chuẩn', 'Chỉ phê chuẩn phần thu, không phê chuẩn phần chi', 'Vẫn xét duyệt báo cáo quyết toán ngân sách dựa trên hồ sơ do uỷ ban nhân dân trình và báo cáo thẩm tra'] },
+  { q: 'Báo cáo quyết toán ngân sách trung ương được phê chuẩn bởi:', options: ['Quốc hội', 'Chính phủ', 'Bộ Tài chính', 'Ủy ban Thường vụ Quốc hội'] },
+  { q: 'Trách nhiệm chính của Uỷ ban nhân dân tỉnh trong quy trình quyết toán ngân sách là:', options: ['Thẩm tra và phê chuẩn báo cáo quyết toán', 'Kiểm toán báo cáo quyết toán', 'Lập báo cáo quyết toán ngân sách địa phương và chịu trách nhiệm về tính chính xác, trung thực, phù hợp của báo cáo', 'Giám sát thực hiện nghị quyết của Hội đồng nhân dân'] },
+  { q: 'Trong quy trình xét duyệt quyết toán ngân sách địa phương, Ban Kinh tế - Ngân sách của Hội đồng nhân dân có vai trò:', options: ['Thẩm tra báo cáo quyết toán do Uỷ ban nhân dân trình trình, báo cáo Hội đồng nhân dân xem xét, quyết định', 'Lập báo cáo quyết toán ngân sách địa phương', 'Thay thế Kiểm toán Nhà nước kiểm tra chi tiết số liệu', 'Tổ chức thực hiện thu chi ngân sách địa phương'] },
+  { q: 'Ý kiến kiểm toán của Kiểm toán Nhà nước về quyết toán ngân sách có giá trị:', options: ['Quyết định thay thế việc phê chuẩn của Hội đồng nhân dân hoặc Quốc hội', 'Chỉ có giá trị nội bộ cho Uỷ ban nhân dân', 'Không liên quan đến quy trình phê chuẩn ngân sách', 'Là bằng chứng khách quan, quan trọng phục vụ Hội đồng nhân dân và Quốc hội trong việc phê chuẩn quyết toán'] },
+  { q: 'Khi kiểm toán quyết toán ngân sách, kiểm toán viên phải tuân thủ nguyên tắc nào?', options: ['Trung thực, khách quan, độc lập, đúng pháp luật', 'Chỉ tuân theo ý kiến lãnh đạo đơn vị được kiểm toán', 'Linh hoạt, dựa vào thỏa thuận với Uỷ ban nhân dân', 'Giữ bí mật tuyệt đối, không báo cáo cơ quan có thẩm quyền'] },
+  { q: 'Ý nghĩa quan trọng nhất của việc Hội đồng nhân dân xét duyệt báo cáo quyết toán ngân sách địa phương là:', options: ['Đảm bảo cho Uỷ ban nhân dân đạt chỉ tiêu thi đua', 'Tăng cường tính minh bạch, kỷ luật tài chính và trách nhiệm giải trình của Uỷ ban nhân dân địa phương', 'Thay thế vai trò kiểm toán độc lập', 'Giảm áp lực lập dự toán năm sau'] },
+  { q: 'Kiểm toán viên cần làm gì trước khi chọn mẫu kiểm tra chi tiết tại Ban quản lý dự án?', options: ['Phân tích chênh lệch giữa dự toán và thực tế để khoanh vùng rủi ro', 'Chọn ngẫu nhiên 100% chứng từ để bao quát', 'Chỉ dựa vào giải trình của chủ đầu tư', 'Kiểm tra mỗi gói thầu một chứng từ đại diện'] },
+  { q: 'Trong kiểm toán đấu thầu, bằng chứng nào là cốt lõi để đánh giá tính cạnh tranh, minh bạch?', options: ['Báo cáo tiến độ thi công hàng tháng của nhà thầu', 'Bảng phân bổ vốn nội bộ của chủ đầu tư', 'Kế hoạch lựa chọn nhà thầu và hồ sơ công khai mời thầu theo quy định', 'Biên bản nghiệm thu kỹ thuật của tư vấn'] },
+  { q: 'Để phát hiện thanh toán vượt khối lượng thực tế, thủ tục thích hợp nhất là:', options: ['Đối chiếu hồ sơ nghiệm thu với khảo sát hiện trường và đo đạc lại', 'So sánh tổng chi với tổng dự toán đã duyệt', 'Xem bảng cân đối kế toán của Ban quản lý dự án', 'Phỏng vấn nhà thầu về sản lượng ước tính'] },
+  { q: 'Khi kiểm toán điều chỉnh tổng mức đầu tư, kiểm toán viên cần ưu tiên:', options: ['Chỉ kiểm tra việc cập nhật số trên phần mềm kế toán', 'Chỉ xem tờ trình của Ban quản lý dự án', 'Thẩm định căn cứ kinh tế–kỹ thuật và quyết định phê duyệt điều chỉnh', 'Đối chiếu số dư quỹ với kho bạc'] },
+  { q: 'Mục tiêu phù hợp khi kiểm toán chi thường xuyên tại đơn vị sự nghiệp công lập là:', options: ['Đánh giá tính hợp pháp, hợp lệ của chứng từ và hiệu quả sử dụng kinh phí', 'Xác nhận giá trị còn lại của tài sản cố định theo thị trường', 'Xác định khối lượng xây lắp hoàn thành theo định mức', 'Đánh giá năng lực nhà thầu thi công hạ tầng'] },
+  { q: 'Bộ hồ sơ nào là tối thiểu để kiểm tra khoản chi hội nghị, công tác?', options: ['Quyết định cử đi, dự toán phê duyệt, hóa đơn hợp lệ, bảng quyết toán chi phí', 'Ảnh chụp sự kiện, thư mời và báo cáo chuyên đề', 'Phiếu chi và bảng kê thanh toán nội bộ', 'Biên bản họp đơn vị và email xác nhận'] },
+
+  /* ===== CHƯƠNG 1 ===== */
+  { q: 'Theo Luật Ngân sách nhà nước năm 2015, ngân sách nhà nước được định nghĩa là toàn bộ các khoản thu, chi của Nhà nước được dự toán và thực hiện trong một khoảng thời gian nhất định do cơ quan nào quyết định?', options: ['Cơ quan nhà nước có thẩm quyền.', 'Kiểm toán Nhà nước.', 'Bộ Tài chính.', 'Ngân hàng Nhà nước.'] },
+  { q: 'Cơ cấu ngân sách nhà nước được xem xét dưới hai góc độ cơ bản nào?', options: ['Theo cấp quản lý và theo nội dung kinh tế.', 'Theo ngành dọc và theo địa phương.', 'Theo trung ương và theo quốc tế.', 'Theo trực tiếp và gián tiếp.'] },
+  { q: 'Ngân sách nhà nước do Chính phủ và các cơ quan trung ương quản lý để thực hiện các nhiệm vụ chung của quốc gia được gọi là gì?', options: ['Ngân sách trung ương.', 'Ngân sách địa phương.', 'Ngân sách dự trữ.', 'Ngân sách công cộng.'] },
+  { q: 'Kiểm toán nhà nước Việt Nam chính thức ra đời theo Nghị định số nào của Chính phủ?', options: ['Nghị định số 70/CP ngày 11/7/1994.', 'Nghị định số 61/CP ngày 24/01/1995.', 'Nghị định số 55/2015/NĐ-CP.', 'Nghị định số 40/2020/NĐ-CP.'] },
+  { q: 'Theo Hiến pháp năm 2013, vị trí pháp lý của Kiểm toán nhà nước được hiến định tại điều nào?', options: ['Điều 118.', 'Điều 115.', 'Điều 120.', 'Điều 110.'] },
+  { q: 'Kiểm toán nhà nước Việt Nam được tổ chức và trực thuộc cơ quan nào sau đây?', options: ['Quốc hội.', 'Chính phủ.', 'Bộ Tài chính.', 'Văn phòng Chủ tịch nước.'] },
+  { q: 'Đâu là một trong các chức năng cơ bản của Kiểm toán nhà nước?', options: ['Kiểm tra, xác nhận, đánh giá và tư vấn về việc quản lý, sử dụng tài chính công và tài sản công.', 'Trực tiếp thu thuế và quản lý Kho bạc Nhà nước.', 'Phân bổ dự toán ngân sách cho các bộ ngành.', 'Ra quyết định xử phạt hình sự các tội phạm kinh tế.'] },
+  { q: 'Trong các lĩnh vực hoạt động của Kiểm toán nhà nước Việt Nam, lĩnh vực nào là trọng tâm và truyền thống?', options: ['Kiểm toán ngân sách nhà nước.', 'Kiểm toán các doanh nghiệp tư nhân.', 'Kiểm toán các quỹ tài chính cá nhân.', 'Kiểm toán thị trường chứng khoán quốc tế.'] },
+  { q: 'Theo INTOSAI, kiểm toán ngân sách nhà nước là quá trình kiểm tra có hệ thống nhằm đánh giá các hoạt động của chính phủ liên quan đến thu, chi, vay nợ và quản lý tài chính công trên cơ sở nào?', options: ['Tiêu chuẩn pháp lý, tính kinh tế, hiệu quả và hiệu lực.', 'Chỉ tiêu lợi nhuận thương mại tối đa.', 'Quy chế nội bộ của doanh nghiệp.', 'Tỷ giá hối đoái quốc tế.'] },
+  { q: 'Đối tượng của kiểm toán ngân sách nhà nước bao gồm cơ quan, tổ chức, đơn vị nào sau đây?', options: ['Các đơn vị dự toán ngân sách, tổ chức thụ hưởng ngân sách, cơ quan tài chính, thuế, kho bạc.', 'Chỉ các doanh nghiệp có vốn đầu tư nước ngoài (FDI).', 'Chỉ các ngân hàng thương mại cổ phần tư nhân.', 'Các hộ gia đình sản xuất kinh doanh cá thể.'] },
+  { q: 'Phát biểu nào sau đây phản ánh đúng đặc điểm của ngân sách nhà nước?', options: ['Gắn liền với quyền lực công và chủ quyền quốc gia, mang tính chính sách cao và là công cụ điều tiết vĩ mô.', 'Là quỹ tiền tệ mang tính tư nhân nhằm tối đa hóa lợi nhuận cho chủ sở hữu.', 'Không chịu sự giám sát công khai hay trách nhiệm giải trình trước xã hội.', 'Hoạt động hoàn toàn độc lập với các chính sách kinh tế vĩ mô của Nhà nước.'] },
+  { q: 'Các khoản thu nào sau đây thuộc nhóm thu ngân sách trung ương hưởng 100%?', options: ['Thu từ khai thác dầu khí và tài nguyên đặc biệt, thuế xuất nhập khẩu.', 'Thuế sử dụng đất nông nghiệp và phi nông nghiệp.', 'Lệ phí trước bạ và thu từ hoạt động xổ số kiến thiết địa phương.', 'Tiền cho thuê và bán nhà ở thuộc sở hữu nhà nước do địa phương quản lý.'] },
+  { q: 'Căn cứ vào phương thức quản lý, nhóm chi đầu tư phát triển của ngân sách nhà nước nhằm mục tiêu gì?', options: ['Tăng trưởng dài hạn thông qua đầu tư vào kết cấu hạ tầng, hỗ trợ doanh nghiệp và tổ chức kinh tế.', 'Chi thường xuyên cho các hoạt động hành chính sự nghiệp của bộ máy nhà nước.', 'Hình thành nguồn hàng dự trữ chiến lược ứng phó thiên tai, dịch bệnh.', 'Chi trả lãi, phí và chi phí phát sinh từ các khoản tiền vay của Chính phủ.'] },
+  { q: 'Mô hình cơ quan kiểm toán tối cao thuộc nhánh hành pháp nhưng có tính độc lập về nghiệp vụ và tổ chức phổ biến ở quốc gia nào?', options: ['Nhật Bản, Đức, Hàn Quốc.', 'Pháp, Tây Ban Nha, Ý.', 'Anh, Canada, Úc.', 'Hoa Kỳ và các tiểu vương quốc Ả Rập.'] },
+  { q: 'Cơ cấu tổ chức hiện hành của Kiểm toán nhà nước Việt Nam gồm mấy nhóm đơn vị chính?', options: ['Bốn nhóm đơn vị chính (Đơn vị tham mưu; Đơn vị kiểm toán chuyên ngành; Đơn vị kiểm toán khu vực; Đơn vị sự nghiệp công lập và tổ chức chính trị - xã hội).', 'Ba nhóm đơn vị chính.', 'Năm nhóm đơn vị chính.', 'Hai nhóm đơn vị chính.'] },
+  { q: 'Loại hình kiểm toán nào có đối tượng là các đơn vị dự toán ngân sách nhà nước, cơ quan quản lý tài chính công, quỹ tài chính nhà nước ngoài ngân sách nhằm kiểm tra báo cáo tài chính và quyết toán?', options: ['Kiểm toán tài chính.', 'Kiểm toán hoạt động.', 'Kiểm toán tuân thủ.', 'Kiểm toán môi trường.'] },
+  { q: 'Loại hình kiểm toán nào tập trung đánh giá tính kinh tế, tính hiệu quả và tính hiệu lực trong quản lý và sử dụng tài chính, tài sản công?', options: ['Kiểm toán hoạt động.', 'Kiểm toán tài chính.', 'Kiểm toán báo cáo quyết toán niên độ.', 'Kiểm toán tuân thủ thuần túy.'] },
+  { q: 'Khi Kiểm toán nhà nước phát hiện vụ việc có dấu hiệu tham nhũng trong quá trình kiểm toán, quy trình xử lý đúng đắn là gì?', options: ['Thực hiện kiểm tra, xác minh, đối chiếu thu thập bằng chứng, báo cáo Kiểm toán trưởng và Tổng KTNN để chỉ đạo xử lý theo Luật Phòng, chống tham nhũng.', 'Trực tiếp ra quyết định khởi tố vụ án hình sự và bắt giam đối tượng vi phạm.', 'Tự ý bỏ qua nếu giá trị tài sản thất thoát nhỏ hơn định mức quy định nội bộ.', 'Chỉ ghi nhận vào nhật ký kiểm toán mà không cần báo cáo cấp trên.'] },
+  { q: 'Vai trò của kiểm toán ngân sách nhà nước trong hệ thống tài chính công là gì?', options: ['Giám sát quá trình lập, phân bổ, thực hiện và quyết toán ngân sách, góp phần thực hiện công khai, minh bạch và trách nhiệm giải trình.', 'Thay thế hoàn toàn cơ quan thanh tra nhà nước trong việc xử lý vi phạm hành chính.', 'Trực tiếp điều hành chính sách tiền tệ và lãi suất cơ bản của quốc gia.', 'Lập dự toán ngân sách hàng năm thay cho cơ quan tài chính.'] },
+  { q: 'Phát biểu nào sau đây mô tả đúng về Kiểm toán tuân thủ ngân sách nhà nước?', options: ['Là loại hình kiểm toán đánh giá việc chấp hành pháp luật, nội quy, quy chế mà đơn vị được kiểm toán phải tuân thủ.', 'Chỉ tập trung vào việc đo lường năng suất lao động và hiệu quả kinh tế của dự án.', 'Không dựa trên các văn bản quy phạm pháp luật hay tiêu chí pháp lý nào.', 'Chỉ áp dụng đối với các doanh nghiệp tư nhân không sử dụng vốn ngân sách.'] },
+  { q: 'Theo chuẩn mực và thông lệ quốc tế (như INTOSAI), việc phân loại mô hình tổ chức cơ quan kiểm toán tối cao thành mô hình tòa án kiểm toán, mô hình thuộc cơ quan lập pháp và mô hình thuộc nhánh hành pháp độc lập dựa trên tiêu chí nào cốt lõi?', options: ['Mối quan hệ phân quyền giữa cơ quan kiểm toán với nhánh lập pháp, hành pháp hoặc tư pháp trong hệ thống hiến định quốc gia.', 'Quy mô nguồn ngân sách nhà nước được cấp phát cho cơ quan kiểm toán hàng năm.', 'Số lượng kiểm toán viên nhà nước đang công tác trong bộ máy.', 'Hình thức sở hữu tư liệu sản xuất chủ đạo của nền kinh tế quốc dân.'] },
+  { q: 'Xét về mặt bản chất kinh tế, việc phân định rõ ràng các nguồn thu giữa ngân sách trung ương hưởng 100% và ngân sách địa phương hưởng 100% nhằm mục đích chiến lược nào trong quản lý tài chính công?', options: ['Đảm bảo vai trò chủ đạo của ngân sách trung ương trong điều tiết vĩ mô đồng thời nâng cao tính chủ động, tự chủ tài chính cho ngân sách địa phương.', 'Xóa bỏ hoàn toàn sự chênh lệch về thu nhập giữa các vùng miền trong cả nước.', 'Giảm thiểu tối đa quyền lực tài chính của Hội đồng nhân dân các cấp.', 'Chuyển giao toàn bộ trách nhiệm thu ngân sách quốc gia sang khu vực tư nhân.'] },
+  { q: 'Trong việc thực hiện nhiệm vụ và quyền hạn của Kiểm toán nhà nước, quyền hạn nào sau đây thể hiện rõ nhất tính chất độc lập mang tầm vóc thiết chế kiểm toán tối cao quốc gia?', options: ['Quyền yêu cầu cung cấp thông tin, kiến nghị xử lý vi phạm, kiến nghị sửa đổi cơ chế chính sách pháp luật và trình dự án luật trước Quốc hội.', 'Quyền trực tiếp ban hành các đạo luật thuế mới áp dụng chung cho toàn quốc.', 'Quyền điều chỉnh dự toán ngân sách nhà nước đã được Quốc hội thông qua trong trường hợp khẩn cấp.', 'Quyền trực tiếp phân bổ ngân sách dự phòng cho các địa phương thiên tai.'] },
+  { q: 'Khi kiểm toán nhóm chi đầu tư phát triển từ ngân sách trung ương, Kiểm toán nhà nước cần phải đặc biệt lưu ý điểm khác biệt nào về bản chất pháp lý và kinh tế so với nhóm chi thường xuyên?', options: ['Chi đầu tư phát triển mang tính chất hình thành tài sản dài hạn, có chu kỳ thực hiện kéo dài qua nhiều niên độ, chịu sự điều chỉnh chặt chẽ của Luật Đầu tư công.', 'Chi đầu tư phát triển chỉ phục vụ cho việc chi trả lương và phụ cấp hành chính ngắn hạn.', 'Chi đầu tư phát triển không cần phải lập dự toán trước khi thực hiện giải ngân.', 'Chi đầu tư phát triển chỉ áp dụng cho khu vực doanh nghiệp tư nhân.'] },
+  { q: 'Sự khác biệt cốt lõi về phương pháp luận giữa "Kiểm toán tài chính" và "Kiểm toán hoạt động" trong kiểm toán ngân sách nhà nước nằm ở yếu tố nào?', options: ['Kiểm toán tài chính tập trung xác thực tính trung thực, hợp pháp của số liệu báo cáo tài chính; trong khi kiểm toán hoạt động đánh giá tính kinh tế, hiệu quả và hiệu lực của việc sử dụng nguồn lực.', 'Kiểm toán tài chính chỉ thực hiện bởi doanh nghiệp kiểm toán độc lập, còn kiểm toán hoạt động chỉ do Kiểm toán Nhà nước thực hiện.', 'Kiểm toán tài chính không cần sử dụng bằng chứng kiểm toán, còn kiểm toán hoạt động bắt buộc phải kiểm toán 100% chứng từ.', 'Kiểm toán tài chính chỉ áp dụng cho bộ máy trung ương, kiểm toán hoạt động chỉ áp dụng cho cấp xã.'] },
+  { q: 'Tại sao Luật Kiểm toán nhà nước quy định Kiểm toán nhà nước có quyền thuê doanh nghiệp kiểm toán độc lập thực hiện kiểm toán một số đối tượng cụ thể nhưng Kiểm toán nhà nước vẫn phải chịu trách nhiệm pháp lý về kết quả đó?', options: ['Vì Kiểm toán nhà nước là cơ quan kiểm toán tối cao được Quốc hội ủy quyền giám sát tài chính công, việc thuê ngoài chỉ là trợ giúp kỹ thuật nhưng trách nhiệm pháp lý cuối cùng thuộc về cơ quan nhà nước.', 'Vì doanh nghiệp kiểm toán độc lập không có tư cách pháp nhân trước pháp luật Việt Nam.', 'Vì luật định bắt buộc doanh nghiệp kiểm toán độc lập phải nộp lại 100% phí kiểm toán cho ngân sách.', 'Vì doanh nghiệp kiểm toán độc lập không được phép phát hành báo cáo kiểm toán.'] },
+  { q: 'Việc kết hợp linh hoạt giữa các loại hình kiểm toán (tài chính, tuân thủ và hoạt động) trong một cuộc kiểm toán ngân sách nhà nước mang lại ý nghĩa chuyên môn sâu sắc gì?', options: ['Giúp đưa ra cái nhìn toàn diện, không chỉ phát hiện sai sót về số liệu và tính hợp pháp mà còn chỉ ra những bất cập trong cơ chế quản lý và hiệu quả phân bổ nguồn lực công.', 'Làm giảm thời gian làm việc của Đoàn kiểm toán xuống mức tối thiểu dưới 3 ngày.', 'Né tránh được trách nhiệm giải trình trước Quốc hội khi xảy ra sai phạm lớn.', 'Làm mất đi sự phân định rõ ràng giữa các chuẩn mực kiểm toán nhà nước.'] },
+  { q: 'Khi đánh giá tác động của việc phân bổ nguồn lực từ ngân sách trung ương hỗ trợ ngân sách địa phương (bổ sung cân đối và bổ sung có mục tiêu), Kiểm toán nhà nước cần tập trung phân tích khía cạnh kinh tế vĩ mô nào?', options: ['Đánh giá mức độ thu hẹp khoảng cách phát triển vùng miền, đồng thời kiểm soát hiệu quả sử dụng nguồn vốn bổ sung để tránh tư tưởng ỷ lại, trông chờ vào ngân sách trung ương.', 'Tính toán tỷ suất lợi nhuận thương mại ngắn hạn của các dự án bất động sản địa phương.', 'Xác định số lượng ngoại tệ mà địa phương xuất khẩu trực tiếp ra thị trường quốc tế.', 'Định giá toàn bộ tài sản công hình thành qua các thời kỳ của địa phương.'] },
+  { q: 'Phân tích mối quan hệ biện chứng giữa "tính công khai, minh bạch" và "trách nhiệm giải trình" trong hệ thống quản lý và kiểm toán ngân sách nhà nước?', options: ['Công khai, minh bạch là tiền đề cung cấp thông tin đầy đủ, chính xác làm cơ sở bắt buộc để các cơ quan nhà nước thực hiện tốt trách nhiệm giải trình trước nhân dân và cơ quan dân cử.', 'Hai khái niệm này hoàn toàn độc lập và không có mối liên hệ tác động qua lại lẫn nhau trong thực tiễn kiểm toán.', 'Trách nhiệm giải trình chỉ tồn tại khi không cần thực hiện công khai tài chính công.', 'Tính minh bạch làm suy giảm hiệu lực pháp lý của các kết luận kiểm toán nhà nước.'] },
+  { q: 'Xét dưới góc độ lý luận hệ thống tài chính công, việc Kiểm toán nhà nước thực hiện chức năng kiểm tra ngân sách các cấp từ trung ương đến địa phương đóng vai trò gì đối với kỷ luật tài khóa quốc gia?', options: ['Là "chốt chặn" cuối cùng mang tính cưỡng chế pháp lý cao nhằm siết chặt kỷ luật tài khóa, phòng chống thất thoát lãng phí và đảm bảo nguồn lực công được sử dụng đúng mục tiêu chiến lược.', 'Là công cụ để can thiệp trực tiếp vào hoạt động kinh doanh cạnh tranh của các tập đoàn tư nhân.', 'Là phương thức để chuyển dịch toàn bộ nợ công của địa phương về cho trung ương gánh vác.', 'Là biện pháp hành chính thay thế hoàn toàn cho thị trường tài chính tiền tệ.'] },
+
+  /* ===== CHƯƠNG 2 ===== */
+  { q: 'Quy trình kiểm toán ngân sách nhà nước tổng quát gồm mấy giai đoạn chính?', options: ['4 giai đoạn (Chuẩn bị kiểm toán; Thực hiện kiểm toán; Lập và gửi báo cáo kiểm toán; Theo dõi thực hiện kiến nghị).', '2 giai đoạn (Lập kế hoạch và Phát hành báo cáo).', '5 giai đoạn (Khảo sát, Thực hiện, Soát xét, Phát hành, Hậu kiểm).', '3 giai đoạn (Chuẩn bị, Thực hiện, Kết thúc).'] },
+  { q: 'Mục đích chính của giai đoạn chuẩn bị kiểm toán là gì?', options: ['Thu thập thông tin cơ sở, đánh giá sơ bộ rủi ro, xác định phạm vi, mục tiêu, lập kế hoạch kiểm toán và chuẩn bị nhân sự.', 'Tiến hành lập biên bản phạt vi phạm hành chính đối với toàn bộ đơn vị được kiểm toán.', 'Phát hành chính thức Báo cáo kiểm toán gửi Quốc hội.', 'Thu hồi toàn bộ số tiền sai phạm về Kho bạc Nhà nước.'] },
+  { q: 'Trong bước khảo sát, thu thập thông tin chuẩn bị kiểm toán, tài liệu nào sau đây cần phải thu thập về đơn vị?', options: ['Các chỉ tiêu thu, chi ngân sách; chiến lược, quy hoạch, cơ cấu tổ chức bộ máy và quyết toán ngân sách năm trước.', 'Hồ sơ tài chính cá nhân của toàn bộ cán bộ công nhân viên trong đơn vị.', 'Sơ yếu lý lịch chi tiết và giấy khai sinh của người đứng đầu đơn vị.', 'Bí mật kinh doanh của các doanh nghiệp tư nhân đối thủ cạnh tranh.'] },
+  { q: 'Kế hoạch kiểm toán tổng quát do cấp nào lập và phê duyệt theo quy định của Kiểm toán nhà nước?', options: ['Đoàn kiểm toán xây dựng, trình Kiểm toán trưởng xem xét, phê duyệt.', 'Do Quốc hội trực tiếp soạn thảo từng chi tiết nhỏ.', 'Do đơn vị được kiểm toán tự lập và tự phê duyệt.', 'Do cơ quan Công an cấp tỉnh quyết định.'] },
+  { q: 'Các kỹ thuật thu thập bằng chứng kiểm toán phổ biến trong giai đoạn thực hiện kiểm toán gồm những gì?', options: ['Quan sát, kiểm tra, đối chiếu, xác nhận từ bên ngoài, tính toán lại, phỏng vấn, phân tích.', 'Phạt tiền trực tiếp tại hiện trường và tịch thu tang vật.', 'Tự động chuyển hồ sơ sang cơ quan tòa án mà không cần kiểm chứng.', 'Yêu cầu đơn vị kiểm toán tự viết bản kiểm điểm không cần chứng từ.'] },
+  { q: 'Khi phát hiện có dấu hiệu vi phạm pháp luật nghiêm trọng (có dấu hiệu hình sự) trong quá trình kiểm toán, kiểm toán viên phải làm gì?', options: ['Báo cáo kịp thời với Tổ trưởng, Trưởng đoàn, Kiểm toán trưởng và Tổng KTNN để phối hợp cơ quan chức năng chuyển hồ sơ hoặc kiến nghị khởi tố.', 'Giữ kín thông tin để tự thỏa thuận giải quyết với đơn vị được kiểm toán.', 'Tự ý hủy bỏ các chứng từ vi phạm để bảo vệ đơn vị được kiểm toán.', 'Lập tức đình chỉ toàn bộ hoạt động của quốc gia.'] },
+  { q: 'Giai đoạn lập và phát hành báo cáo kiểm toán nhằm mục đích gì?', options: ['Tổng hợp, hệ thống hóa và trình bày đầy đủ các phát hiện, kết luận, kiến nghị kiểm toán trên cơ sở bằng chứng đã thu thập.', 'Khen thưởng các cá nhân đạt danh hiệu lao động xuất sắc trong năm.', 'Thay đổi toàn bộ cơ cấu tổ chức của bộ máy nhà nước.', 'Xóa bỏ các văn bản quy phạm pháp luật do Chính phủ ban hành.'] },
+  { q: 'Hoạt động nào sau đây thuộc giai đoạn "Theo dõi việc thực hiện kết luận, kiến nghị kiểm toán"?', options: ['Kiểm tra, đánh giá mức độ chấp hành và thực hiện các kiến nghị kiểm toán đã được đưa ra trong báo cáo kiểm toán.', 'Lập kế hoạch khảo sát ban đầu cho cuộc kiểm toán của năm tiếp theo.', 'Đào tạo chứng chỉ chuyên viên cao cấp cho kiểm toán viên mới.', 'Mua sắm trang thiết bị văn phòng phẩm cho Văn phòng Kiểm toán nhà nước.'] },
+  { q: 'Mục tiêu cốt lõi của công tác Kiểm soát chất lượng (KSCL) kiểm toán ngân sách nhà nước là gì?', options: ['Đảm bảo tính chính xác, khách quan, tuân thủ chuẩn mực nghề nghiệp và ngăn ngừa rủi ro sai sót, gian lận.', 'Giảm số lượng kiểm toán viên xuống mức thấp nhất có thể.', 'Kéo dài thời gian tiến hành một cuộc kiểm toán vô thời hạn.', 'Miễn trách nhiệm pháp lý cho Trưởng đoàn kiểm toán khi xảy ra sai phạm.'] },
+  { q: 'Hồ sơ, tài liệu kiểm toán lập ra phải tuân thủ nguyên tắc quan trọng nào về bảo mật?', options: ['Nguyên tắc bảo mật thông tin (hạn chế truy cập, mã hóa dữ liệu, lưu trữ phân quyền, kiểm soát thiết bị lưu trữ).', 'Nguyên tắc công khai toàn bộ tài liệu kiểm toán lên mạng xã hội ngay khi lập.', 'Cho phép mọi công dân tự do sao chụp hồ sơ bất cứ lúc nào.', 'Không cần lưu trữ quá 24 giờ sau khi kết thúc kiểm toán.'] },
+  { q: 'Trong quy trình chuẩn bị kiểm toán, bước đánh giá hệ thống kiểm soát nội bộ (KSBN) nhằm mục đích chủ yếu gì?', options: ['Đánh giá độ tin cậy của KSNB, từ đó xác định rủi ro kiểm toán và tập trung vào những nội dung trọng tâm.', 'Thay thế hoàn toàn việc kiểm tra chứng từ gốc bằng lời khai miệng của thủ quỹ.', 'Chứng minh rằng đơn vị được kiểm toán không bao giờ có sai sót hay gian lận.', 'Xóa bỏ yêu cầu phải lập kế hoạch kiểm toán chi tiết.'] },
+  { q: 'Khi đơn vị được kiểm toán có hành vi chậm trễ cung cấp tài liệu, từ chối cung cấp thông tin hoặc gây khó khăn, Đoàn kiểm toán xử lý theo biện pháp nào?', options: ['Lập biên bản làm việc, gửi văn bản yêu cầu lần hai, báo cáo cấp có thẩm quyền kiến nghị xử lý theo Pháp lệnh xử phạt vi phạm hành chính trong lĩnh vực KTNN.', 'Tự ý phá khóa phòng lưu trữ tài liệu của đơn vị để lấy hồ sơ.', 'Bỏ qua các nội dung tài liệu đó và đưa ra ý kiến chấp nhận toàn phần.', 'Đề nghị giải thể đơn vị được kiểm toán ngay lập tức.'] },
+  { q: 'Nội dung công việc trong bước "Kiểm tra, soát xét lại kết quả kiểm toán" bao gồm những gì?', options: ['Đánh giá tính đầy đủ, hợp pháp của bằng chứng; đối chiếu với kế hoạch ban đầu; rà soát sự nhất quán giữa kết luận và bằng chứng.', 'Tổ chức liên hoan tổng kết kết thúc hợp đồng với đơn vị kiểm toán.', 'Phát hành trực tiếp báo cáo kiểm toán ra công chúng mà không cần qua xét duyệt.', 'Tiêu hủy các giấy tờ làm việc nháp của kiểm toán viên.'] },
+  { q: 'Quy trình thông qua dự thảo biên bản kiểm toán tại đơn vị được kiểm toán diễn ra như thế nào?', options: ['Tổ kiểm toán trao đổi với đơn vị, tiếp nhận giải trình, hoàn thiện dự thảo, trình Trưởng đoàn phê duyệt rồi làm việc với đơn vị để thống nhất ký biên bản.', 'Kiểm toán viên tự ý ký kết luận với đơn vị mà không cần sự đồng ý của Trưởng đoàn.', 'Đơn vị được kiểm toán tự viết biên bản kiểm toán và bắt kiểm toán viên phải ký theo.', 'Gửi văn bản qua bưu điện và yêu cầu đơn vị im lặng không được phản hồi.'] },
+  { q: 'Các mức độ đánh giá và phân loại kết quả thực hiện kiến nghị kiểm toán trong giai đoạn theo dõi sau kiểm toán gồm những gì?', options: ['(i) Đã thực hiện đầy đủ, (ii) thực hiện một phần, (iii) chưa thực hiện, hoặc (iv) không thể thực hiện do có lý do khách quan.', 'Chỉ có hai mức: Hoàn thành xuất sắc hoặc Không hoàn thành.', 'Đạt chuẩn quốc tế hoặc Bị phạt tù giam.', 'Đã thanh toán tiền mặt hoặc Đã ghi sổ nợ.'] },
+  { q: 'Trách nhiệm của Trưởng đoàn kiểm toán trong việc quản lý và lập hồ sơ kiểm toán là gì?', options: ['Chịu trách nhiệm tổng thể đối với chất lượng sản phẩm kiểm toán, tính đầy đủ, trung thực và hợp pháp của bằng chứng, lập luận và kết luận kiểm toán.', 'Chỉ chịu trách nhiệm về việc đặt vé máy bay và khách sạn cho đoàn đi công tác.', 'Không có bất kỳ trách nhiệm pháp lý nào nếu biên bản kiểm toán bị sai sót.', 'Chỉ làm công việc văn thư đánh máy văn bản.'] },
+  { q: 'Trong quá trình thẩm định và xét duyệt báo cáo kiểm toán tại cấp tổng hợp (Vụ Tổng hợp), mục đích chính là gì?', options: ['Đảm bảo sự thống nhất toàn hệ thống về nội dung, hình thức, căn cứ pháp lý và sự tuân thủ quy trình kiểm toán trước khi trình Tổng Kiểm toán nhà nước.', 'Tìm cách bắt bẻ lỗi chính tả nhỏ của kiểm toán viên cấp dưới.', 'Giảm bớt số lượng kiến nghị thu hồi tiền về ngân sách nhà nước.', 'Thay đổi toàn bộ kết quả kiểm toán tại hiện trường theo ý chí chủ quan.'] },
+  { q: 'Thời gian lưu trữ tối thiểu đối với hồ sơ kiểm toán nhà nước theo quy định thông thường là bao lâu?', options: ['Tối thiểu là 10 năm, nhưng có thể kéo dài hơn đối với các cuộc kiểm toán có tính chất đặc biệt.', 'Đúng 1 năm tài chính rồi phải tiêu hủy ngay.', 'Lưu trữ vĩnh viễn không bao giờ được phép tiêu hủy bất cứ tờ giấy nào.', 'Chỉ lưu trữ trong 3 tháng đầu năm.'] },
+  { q: 'Khi thực hiện thủ tục kiểm tra chi tiết bằng chứng trong kiểm toán ngân sách, tại sao kiểm toán viên phải ưu tiên sử dụng tài liệu gốc hoặc tài liệu từ bên thứ ba độc lập?', options: ['Nhằm đảm bảo tính xác thực, độ tin cậy cao và ngăn ngừa rủi ro tài liệu đã bị chỉnh sửa, làm giả hoặc không trung thực.', 'Vì tài liệu gốc nặng hơn và có giá trị sưu tầm cao hơn.', 'Vì luật định cấm sử dụng bản sao chụp dưới mọi hình thức.', 'Vì tài liệu gốc dễ dàng mang ra khỏi cơ quan để làm kỷ niệm.'] },
+  { q: 'Việc phân công nhiệm vụ cụ thể cho từng kiểm toán viên trong Đoàn kiểm toán được thể hiện rõ nhất ở văn bản nào?', options: ['Trong kế hoạch kiểm toán chi tiết và phân công nhiệm vụ của Trưởng đoàn.', 'Trong lời nói miệng khi họp mặt đầu xuân của cơ quan.', 'Trong văn bản quyết định giải thể quốc hội.', 'Trong hợp đồng lao động cá nhân với doanh nghiệp tư nhân.'] },
+  { q: 'Phân tích mối quan hệ nhân quả giữa khâu "Đánh giá hệ thống kiểm soát nội bộ" trong giai đoạn chuẩn bị và việc "Xác định cỡ mẫu, nội dung thử nghiệm" trong giai đoạn thực hiện kiểm toán?', options: ['Đánh giá KSNB giúp xác định điểm yếu và mức độ rủi ro kiểm toán, từ đó là căn cứ quyết định thu hẹp hay mở rộng phạm vi thử nghiệm chi tiết và quy mô mẫu chọn, tối ưu hóa nguồn lực kiểm toán.', 'Hai khâu này hoàn toàn độc lập, không có bất kỳ ảnh hưởng nào tới nhau trong suốt chu trình kiểm toán.', 'Đánh giá KSNB chỉ mang tính hình thức thủ tục hành chính, không có giá trị quyết định đến phương pháp kiểm toán.', 'Kết quả kiểm soát nội bộ luôn luôn tuyệt đối chính xác nên kiểm toán viên không cần phải thử nghiệm chi tiết số liệu.'] },
+  { q: 'Trong tình huống kiểm toán viên phát hiện các sai sót có hệ thống do lỗ hổng từ cơ chế chính sách quản lý vĩ mô của bộ ngành chứ không đơn thuần là sai phạm cá nhân đơn lẻ, Đoàn kiểm toán cần có phương án xử lý chuyên môn như thế nào trong báo cáo kiểm toán?', options: ['Bên cạnh việc kiến nghị xử lý tài chính sai phạm cụ thể, kiểm toán viên phải phân tích sâu sắc nguyên nhân từ cơ chế chính sách để đưa ra kiến nghị hoàn thiện văn bản quy phạm pháp luật, bịt kín lỗ hổng thất thoát.', 'Chỉ lập biên bản phạt tiền cá nhân kế toán trưởng đơn vị và bỏ qua vấn đề cơ chế.', 'Giữ im lặng không báo cáo để tránh làm mất lòng cơ quan quản lý nhà nước cấp trên.', 'Tự ý sửa đổi luật pháp ngay tại biên bản kiểm toán của đơn vị.'] },
+  { q: 'Xét dưới góc độ pháp lý hành chính, việc bảo lưu ý kiến chuyên môn của kiểm toán viên nhà nước khi không đồng thuận với kết luận của Trưởng đoàn kiểm toán có ý nghĩa gì đặc biệt?', options: ['Bảo vệ tính khách quan, độc lập nghề nghiệp và xác định rõ trách nhiệm pháp lý cá nhân của kiểm toán viên đối với bằng chứng và phán đoán chuyên môn đã thực hiện.', 'Là hành vi chống đối kỷ luật hành chính cơ quan và sẽ bị sa thải ngay lập tức.', 'Giúp đơn vị được kiểm toán không phải thực hiện bất kỳ kiến nghị nào nữa.', 'Làm mất hiệu lực toàn bộ của Báo cáo kiểm toán nhà nước.'] },
+  { q: 'Tại sao giai đoạn "Theo dõi việc thực hiện kết luận, kiến nghị kiểm toán" lại được xem là đặc trưng phản ánh rõ nét hiệu lực thực thi quyền lực nhà nước của cơ quan Kiểm toán tối cao?', options: ['Vì kết quả kiểm toán không chỉ dừng lại ở phát hiện sai phạm trên giấy mà phải được giám sát đến cùng việc thu hồi tài sản công, khắc phục lỗ hổng quản lý và sửa đổi chính sách, đảm bảo quyền lực kiểm toán có sức mạnh thực tế.', 'Vì đây là giai đoạn tốn ít thời gian và nhân lực nhất trong toàn bộ quy trình kiểm toán.', 'Vì nó cho phép cơ quan kiểm toán trực tiếp thu tiền phạt mặt từ người dân.', 'Vì nó thay thế hoàn toàn chức năng xét xử của Tòa án nhân dân tối cao.'] },
+  { q: 'Khi thực hiện kiểm soát chất lượng kiểm toán, việc áp dụng nguyên tắc "độc lập giữa người kiểm soát và người thực hiện kiểm toán" nhằm mục đích kiểm soát rủi ro trọng yếu nào?', options: ['Ngăn ngừa rủi ro chủ quan, sự thông đồng, che giấu sai sót hoặc thiếu khách quan do áp lực ngoại cảnh trong quá trình thu thập và đánh giá bằng chứng kiểm toán.', 'Giúp tăng thêm biên chế nhân sự hành chính cho các vụ chức năng.', 'Tạo ra thủ tục rườm rà để kéo dài thời gian công tác của đoàn kiểm toán.', 'Cho phép hủy bỏ các kết luận kiểm toán bất lợi cho đơn vị.'] },
+  { q: 'Trong phương pháp tiếp cận kiểm toán dựa trên rủi ro (Risk-based auditing), nếu kiểm toán viên đánh giá rủi ro kiểm soát ở mức cao đối với khoản mục thu ngân sách, chiến lược kiểm toán tiếp theo cần điều chỉnh như thế nào?', options: ['Phải giảm tối đa sự tin tưởng vào hệ thống kiểm soát nội bộ, đồng thời mở rộng tối đa các thử nghiệm cơ bản, tăng cỡ mẫu và kiểm tra chi tiết chứng từ gốc.', 'Cắt giảm hoàn toàn các thủ tục kiểm toán để tiết kiệm thời gian cho đoàn.', 'Chỉ phỏng vấn miệng giám đốc sở tài chính mà không cần kiểm tra số liệu sổ sách.', 'Đưa ra ý kiến chấp nhận toàn phần ngay từ giai đoạn lập kế hoạch.'] },
+  { q: 'Việc xử lý các tình huống phức tạp có dấu hiệu tham nhũng, lãng phí lớn đòi hỏi Kiểm toán nhà nước phải phối hợp chặt chẽ với cơ quan điều tra, viện kiểm sát dựa trên nguyên tắc pháp lý cốt lõi nào?', options: ['Nguyên tắc phối hợp công tác, trao đổi thông tin kịp thời nhưng vẫn đảm bảo tính độc lập về nghiệp vụ kiểm toán và không làm ảnh hưởng đến quá trình tố tụng hình sự.', 'Nguyên tắc cơ quan kiểm toán có quyền thay thế cơ quan điều tra tiến hành bắt giam can phạm.', 'Nguyên tắc bảo mật tuyệt đối không cho phép bất kỳ cơ quan nào khác can thiệp vào hồ sơ.', 'Nguyên tắc tự động đình chỉ mọi cuộc điều tra hình sự nếu đơn vị đã nộp lại tiền.'] },
+  { q: 'Tại sao hồ sơ kiểm toán phải được lập, sắp xếp và lưu trữ theo một hệ thống chuẩn hóa, thống nhất toàn ngành?', options: ['Nhằm đảm bảo tính minh bạch, khả năng kiểm tra chéo, phục vụ công tác thanh tra kiểm tra nội bộ, bảo vệ quyền lợi pháp lý của kiểm toán viên và lưu trữ tri thức nghề nghiệp lâu dài.', 'Để tiêu hủy nhanh chóng sau khi kết thúc năm tài chính nhằm tiết kiệm diện tích kho báu.', 'Phục vụ mục đích thương mại hóa dữ liệu kiểm toán ra thị trường bên ngoài.', 'Tránh sự quản lý và kiểm trử giám sát của Quốc hội.'] },
+  { q: 'Phân tích bản chất kinh tế của việc "sai sót trong khâu lập dự toán ngân sách" được phát hiện qua quy trình kiểm toán quyết toán ngân sách nhà nước?', options: ['Phản ánh sự yếu kém trong năng lực dự báo kinh tế vĩ mô, phân bổ nguồn lực sai lệch mục tiêu, gây ra tình trạng lãng phí hoặc bị động trong điều hành tài khóa quốc gia.', 'Là chuyện bình thường không ảnh hưởng gì đến kỷ luật tài chính công.', 'Giúp tăng trưởng kinh tế địa phương đạt mức đột phá ngoài mong đợi.', 'Chứng tỏ đơn vị quản lý ngân sách rất tiết kiệm và hiệu quả.'] },
+  { q: 'Khi thực hiện thủ tục phân tích cơ bản trong giai đoạn thực hiện kiểm toán ngân sách, việc so sánh các chỉ tiêu tài chính giữa các đơn vị dự toán có quy mô và tính chất tương đồng nhằm mục đích phát hiện điều gì?', options: ['Phát hiện các bất thường, biến động lớn hoặc các dấu hiệu sai phạm mang tính hệ thống đòi hỏi phải đi sâu kiểm tra chi tiết tại những đơn vị có chỉ số lệch chuẩn cao.', 'Xếp hạng thi đua khen thưởng cuối năm cho các đồng chí lãnh đạo đơn vị.', 'Thay thế hoàn toàn cho việc kiểm tra chứng từ kế toán chi tiết.', 'Xóa bỏ các định mức chi tiêu do Bộ Tài chính quy định.'] },
+
+  /* ===== CHƯƠNG 3 ===== */
+  { q: 'Báo cáo quyết toán ngân sách nhà nước là gì?', options: ['Bản tổng hợp chính thức phản ánh kết quả thu, chi NSNN trong một năm tài chính, trên cơ sở so sánh với dự toán đã được cơ quan có thẩm quyền phê chuẩn.', 'Bản kế hoạch dự trù các khoản thu, chi ngân sách cho năm tài chính tiếp theo.', 'Báo cáo thống kê tổng sản phẩm quốc nội (GDP) hằng năm của quốc gia.', 'Văn bản phân bổ hạn mức tín dụng cho các ngân hàng thương mại nhà nước.'] },
+  { q: 'Cấu trúc của Báo cáo quyết toán ngân sách nhà nước bao gồm phần nào sau đây?', options: ['Phần thuyết minh tổng hợp, Phần biểu mẫu quyết toán, Phần báo cáo thuyết minh chi tiết và Phụ lục (nếu có).', 'Bảng cân đối kế toán thương mại và Báo cáo lưu chuyển tiền tệ quốc tế.', 'Sơ đồ cơ cấu tổ chức bộ máy nhà nước và danh sách cán bộ chủ chốt.', 'Kế hoạch đầu tư công trung hạn giai đoạn 5 năm tiếp theo.'] },
+  { q: 'Theo tài liệu học tập, phần biểu mẫu quyết toán trong Báo cáo quyết toán ngân sách nhà nước gồm những nội dung gì?', options: ['Các biểu số liệu quyết toán NSNN chia theo cấp ngân sách, lĩnh vực thu – chi, và từng đơn vị dự toán hoặc nội dung chi cụ thể.', 'Danh sách các doanh nghiệp tư nhân nợ thuế lớn nhất trong năm.', 'Báo cáo kết quả kinh doanh của các tập đoàn kinh tế nhà nước.', 'Thống kê tỷ lệ lạm phát và tỷ giá hối đoái bình quân năm.'] },
+  { q: 'Cơ quan nào tại Việt Nam chủ trì tổ chức lập Báo cáo quyết toán ngân sách nhà nước để trình Quốc hội?', options: ['Bộ Tài chính', 'Ngân hàng Nhà nước Việt Nam', 'Thanh tra Chính phủ', 'Kiểm toán nhà nước'] },
+  { q: 'Kiểm toán báo cáo quyết toán ngân sách nhà nước là hoạt động kiểm tra, đánh giá độc lập và khách quan nhằm xác định điều gì?', options: ['Tính trung thực, hợp pháp, chính xác và hiệu quả của việc thực hiện dự toán NSNN trong một kỳ tài chính cụ thể.', 'Năng lực cạnh tranh quốc tế của nền kinh tế Việt Nam.', 'Mức độ hài lòng của người dân đối với dịch vụ hành chính công.', 'Tiền lương và thu nhập thực tế của cán bộ công chức trong năm.'] },
+  { q: 'Đối tượng của kiểm toán quyết toán ngân sách nhà nước là gì?', options: ['Các báo cáo quyết toán NSNN các cấp cùng với các hoạt động quản lý, điều hành ngân sách và các cơ quan, đơn vị sử dụng ngân sách có liên quan.', 'Toàn bộ các hộ gia đình kinh doanh cá thể trên phạm vi cả nước.', 'Các doanh nghiệp có vốn đầu tư nước ngoài (FDI) hoạt động xuất nhập khẩu.', 'Lợi nhuận sau thuế của các ngân hàng thương mại cổ phần tư nhân.'] },
+  { q: 'Đơn vị dự toán cấp I trong hệ thống ngân sách nhà nước được định nghĩa là gì?', options: ['Đơn vị được cấp có thẩm quyền giao dự toán ngân sách, có quyền phân bổ và giao dự toán cho cấp II.', 'Đơn vị trực tiếp tiêu dùng và hạch toán kinh phí tại cơ sở.', 'Kho bạc Nhà nước chịu trách nhiệm kiểm soát chi tiêu công.', 'Cơ quan thuế trực tiếp thu các khoản thuế nội địa.'] },
+  { q: 'Nhóm đơn vị nào sau đây thường thuộc nhóm đơn vị lập và phân bổ ngân sách trung ương (Đơn vị dự toán cấp I)?', options: ['Vụ Tài chính – Kế hoạch các Bộ, ngành trung ương (như Bộ Tài chính, Bộ Giáo dục và Đào tạo)', 'Các trường đại học công lập thành viên trực thuộc bộ.', 'Các bệnh viện đa khoa tuyến trung ương.', 'Ban quản lý các dự án đầu tư xây dựng công trình giao thông cụ thể.'] },
+  { q: 'Phạm vi kiểm toán chi thường xuyên tại các đơn vị lập dự toán thường tập trung vào khoảng thời gian nào?', options: ['Một năm ngân sách (năm tài khóa) phù hợp với kỳ lập dự toán, chấp hành và quyết toán ngân sách.', 'Trọn vẹn giai đoạn chiến lược phát triển kinh tế – xã hội 10 năm.', 'Quý đầu tiên của năm tài chính trước khi phân bổ dự toán.', 'Đúng 3 năm liên tiếp không có sự gián đoạn nào.'] },
+  { q: 'Tài liệu nào sau đây là cơ sở pháp lý quan trọng nhất để Kiểm toán nhà nước tiến hành kiểm toán quyết toán ngân sách?', options: ['Hệ thống Chuẩn mực kiểm toán nhà nước (CMKTNN) và hệ thống luật (Luật NSNN, Luật Kiểm toán nhà nước).', 'Sách hướng dẫn chi tiêu nội bộ của từng doanh nghiệp tư nhân.', 'Các bài báo nghiên cứu kinh tế đăng trên tạp chí nước ngoài.', 'Nghị quyết Đại hội đại biểu toàn quốc của các tổ chức chính trị – xã hội.'] },
+  { q: 'Khi kiểm toán hoạt động chi thường xuyên, kiểm toán viên kiểm tra tính tuân thủ pháp luật thông qua việc gì?', options: ['Kiểm tra việc chấp hành định mức, tiêu chuẩn, chế độ chi khi phân bổ cho cấp dưới và tính hợp pháp của chi phí hành chính.', 'Thẩm định năng lực tài chính và tài sản thế chấp của các nhà thầu xây dựng.', 'Đánh giá tỷ suất lợi nhuận trên vốn chủ sở hữu của doanh nghiệp nhà nước.', 'Tính toán số thuế thu nhập doanh nghiệp phải nộp bổ sung vào ngân sách.'] },
+  { q: 'Trong kiểm toán chi đầu tư xây dựng cơ bản thuộc ngân sách trung ương, nội dung nào sau đây là trọng tâm kiểm tra tính tuân thủ?', options: ['Việc lập, phân bổ, giao kế hoạch vốn đầu tư công và tuân thủ trình tự chuẩn bị, thẩm định, phê duyệt, đấu thầu, thi công, quyết toán.', 'Số lượng nhân viên hành chính làm việc tại trụ sở của Bộ chủ quản.', 'Chi phí tiếp khách và tổ chức hội nghị thường niên của chủ đầu tư.', 'Biến động giá cổ phiếu của các nhà thầu xây dựng trên thị trường chứng khoán.'] },
+  { q: 'Phát biểu nào sau đây đúng khi nói về đặc điểm của các đơn vị sự nghiệp công lập chịu sự kiểm toán quyết toán ngân sách?', options: ['Là những tổ chức hoạt động trong lĩnh vực công, được Nhà nước giao cung cấp dịch vụ công hoặc chức năng quản lý và được cấp kinh phí đảm bảo/hỗ trợ một phần hoạt động.', 'Là các doanh nghiệp hoàn toàn tự chủ tài chính, không nhận bất kỳ nguồn kinh phí nào từ ngân sách nhà nước.', 'Là cơ quan lập pháp có thẩm quyền tối cao trong việc ban hành luật thuế.', 'Là các tổ chức tài chính trung gian nhận tiền gửi tiết kiệm từ dân cư.'] },
+  { q: 'Khi kiểm toán khoản thu ngân sách địa phương, kiểm toán viên tập trung làm rõ vấn đề gì chủ yếu?', options: ['Việc chấp hành quy định pháp luật về quản lý, thu nộp, hạch toán các khoản thu và khả năng huy động, khai thác nguồn thu tại địa phương.', 'Tỷ lệ tăng trưởng dân số và tỷ lệ thất nghiệp tại địa phương đó.', 'Cơ cấu chi tiêu hộ gia đình của người dân sinh sống trên địa bàn tỉnh.', 'Số lượng giấy phép kinh doanh được cấp cho các hộ tiểu thương.'] },
+  { q: 'Trong quá trình kiểm toán thu ngân sách địa phương, tài liệu nào sau đây cần được kiểm toán viên thu thập và đối chiếu?', options: ['Báo cáo quyết toán thu ngân sách địa phương, quyết định thuế, biên lai thu tiền, sổ kế toán và nhật ký thu tại cơ quan thuế, kho bạc.', 'Sổ tiết kiệm cá nhân của lãnh đạo cơ quan tài chính địa phương.', 'Hợp đồng lao động của công nhân làm việc tại các khu công nghiệp tư nhân.', 'Bảng kê khai tài sản cá nhân của các hộ gia đình trên địa bàn.'] },
+  { q: 'Đối tượng và phạm vi kiểm toán các khoản vay và nghĩa vụ nợ của ngân sách địa phương gồm những gì?', options: ['Các khoản vay trong nước, vay lại từ nguồn nước ngoài của Chính phủ và các nghĩa vụ trả nợ, cam kết bảo lãnh gắn với trách nhiệm ngân sách địa phương.', 'Toàn bộ các khoản vay tín dụng tiêu dùng của người dân tại các ngân hàng thương mại cổ phần.', 'Dư nợ vay ngắn hạn của các doanh nghiệp tư nhân vừa và nhỏ trên địa bàn tỉnh.', 'Các khoản vay lẫn nhau giữa các hộ gia đình nông thôn qua quỹ tín dụng nhân dân.'] },
+  { q: 'Nội dung kiểm toán số dư tài chính và quỹ ngân sách địa phương bao gồm việc kiểm tra yếu tố nào?', options: ['Tính pháp lý trong thành lập, quản lý, sử dụng các quỹ tài chính nhà nước ngoài ngân sách và số dư tiền gửi tại Kho bạc Nhà nước hoặc tổ chức tín dụng.', 'Hiệu quả kinh doanh vàng bạc, đá quý của các doanh nghiệp tư nhân trên địa bàn.', 'Biến động giá bất động sản nhà ở thương mại tại khu vực đô thị lớn.', 'Tỷ suất sinh lời từ các danh mục đầu tư chứng khoán cá nhân của thủ quỹ.'] },
+  { q: 'Khi kiểm toán việc tuân thủ quy định pháp luật và nguyên tắc kế toán công, kiểm toán viên xem xét khía cạnh nào?', options: ['Việc áp dụng các nguyên tắc kế toán công (như nhất quán, thận trọng, phù hợp, trọng yếu, dồn tích) và tuân thủ Luật Kế toán.', 'Việc áp dụng chuẩn mực kế toán quốc tế IFRS dành riêng cho các tập đoàn đa quốc gia niêm yết.', 'Phương pháp tính khấu hao tài sản cố định theo giá trị hợp lý trên thị trường mở.', 'Quy trình kiểm toán nội bộ của các doanh nghiệp có vốn đầu tư nước ngoài.'] },
+  { q: 'Trong kiểm toán chi thường xuyên tại Bộ Tài chính (Ví dụ 3.1 trong tài liệu), một trong những phát hiện kiểm toán đáng chú ý là gì?', options: ['Việc phân bổ nguồn lực hỗ trợ địa phương mang tính bình quân, không dựa trên nhu cầu cụ thể dẫn đến phải hủy dự toán gần 38.000 tỷ đồng.', 'Bộ Tài chính tự ý in tiền mặt vượt mức trần do Quốc hội quy định.', 'Toàn bộ nguồn thu ngân sách trung ương bị thất thoát hoàn toàn do tham nhũng hệ thống.', 'Các trường đại học trực thuộc Bộ Tài chính tự ý giải thể không xin phép.'] },
+  { q: 'Khi kiểm toán một Ban quản lý dự án đầu tư xây dựng (Ví dụ 3.2 trong tài liệu), phát hiện về hồ sơ thanh toán thường gặp là gì?', options: ['Hồ sơ thanh toán chưa đầy đủ căn cứ nghiệm thu, dẫn đến thanh toán vượt khối lượng thực tế (ví dụ vượt khoảng 45 tỷ đồng).', 'Ban quản lý dự án tự ý xuất khẩu vật liệu xây dựng ra nước ngoài không khai báo.', 'Toàn bộ công trình hoàn thành trước thời hạn 5 năm nhưng không có bất kỳ sai sót nào.', 'Chủ đầu tư không chi trả bất kỳ khoản lương nào cho kỹ sư giám sát trong suốt dự án.'] },
+  { q: 'Khi phân tích vai trò kết hợp các loại hình kiểm toán trong cuộc kiểm toán chi thường xuyên tại cơ quan quản lý nhà nước cấp bộ, nhận định chuyên môn nào thể hiện đúng định hướng của Kiểm toán nhà nước?', options: ['Kết hợp đồng thời kiểm toán tài chính, kiểm toán tuân thủ và kiểm toán hoạt động, trong đó kiểm toán tuân thủ và hoạt động giữ vai trò chủ đạo nhằm tăng cường kỷ luật ngân sách.', 'Chỉ thuần túy sử dụng kiểm toán tài chính để xác nhận số dư tài khoản tiền gửi tại Kho bạc Nhà nước mà không cần đánh giá hiệu quả.', 'Chỉ áp dụng kiểm toán hoạt động để tư vấn chiến lược kinh doanh cho các doanh nghiệp cổ phần nhà nước.', 'Chỉ thực hiện kiểm toán tuân thủ hình thức nhằm xác nhận chữ ký trên chứng từ kế toán có đầy đủ hay không.'] },
+  { q: 'Trong kiểm toán các chương trình mục tiêu quốc gia tại cấp Bộ/ngành chủ quản, thủ tục kiểm toán nào đóng vai trò cốt lõi để đánh giá tính hợp pháp và hiệu quả điều hành?', options: ['Đối chiếu kế hoạch vốn được Thủ tướng Chính phủ giao với kế hoạch Bộ/ngành phân bổ; kiểm tra văn bản hướng dẫn và quy trình thẩm định, tổng hợp quyết toán chương trình.', 'Tiến hành kiểm tra tài khoản ngân hàng cá nhân của tất cả hộ dân thụ hưởng chính sách trên cả nước.', 'Đo lường trực tiếp diện tích đất nông nghiệp bị thu hồi bằng thiết bị định vị vệ tinh GPS cho từng hộ.', 'Thẩm định trực tiếp chất lượng tín dụng của các ngân hàng thương mại cho vay thương mại.'] },
+  { q: 'Khi kiểm toán việc quản lý, sử dụng kinh phí sự nghiệp giáo dục – đào tạo tại cấp tỉnh (như Ví dụ phần kiểm toán đơn vị sự nghiệp), kỹ thuật kiểm tra chi tiết nào thường được áp dụng để phát hiện hành vi chia nhỏ gói thầu nhằm né tránh đấu thầu?', options: ['Điều tra chuyên đề các khoản chi sửa chữa nhỏ lẻ tại các trường học, kết hợp rà soát thời gian, giá trị và nhà thầu thực hiện các gói thầu tương tự.', 'Chỉ kiểm tra số dư tiền mặt tồn quỹ vào ngày cuối cùng của năm tài chính tại phòng kế toán sở.', 'Yêu cầu toàn bộ giáo viên làm bài kiểm tra trắc nghiệm về luật kế toán công.', 'So sánh tổng số học sinh đầu vào với tổng số sinh viên tốt nghiệp đại học sau 4 năm.'] },
+  { q: 'Trong quá trình kiểm toán thu thuế tài nguyên khoáng sản tại địa phương (Ví dụ thực tế chương 3), việc kết hợp đối chiếu giữa số liệu kê khai thuế, chứng từ nộp ngân sách và giấy phép khai thác nhằm mục tiêu cốt lõi gì?', options: ['Đánh giá tính trung thực, đầy đủ của sản lượng kê khai, phát hiện doanh nghiệp kê khai thiếu sản lượng so với thực tế và ngăn chặn thất thu ngân sách.', 'Xác định chính xác trữ lượng khoáng sản còn nằm sâu trong lòng đất chưa khai thác của cả quốc gia.', 'Tính toán mức lương tối thiểu vùng áp dụng cho công nhân trực tiếp làm việc tại các mỏ đá.', 'Định giá lại toàn bộ giá trị quyền sử dụng đất của khu vực mỏ khoáng sản.'] },
+  { q: 'Theo nội dung về kiểm toán các khoản vay và nghĩa vụ nợ của ngân sách địa phương, thủ tục phân tích sơ bộ và đánh giá rủi ro nhằm mục đích gì?', options: ['Phân tích báo cáo tài chính, ngân sách và tình hình nợ để xác định các khoản vay hoặc dự án có rủi ro cao, trọng yếu cần kiểm tra kỹ lưỡng.', 'Xóa toàn bộ các khoản nợ công quá hạn của địa phương theo nghị quyết của Ủy ban nhân dân tỉnh.', 'Chuyển đổi toàn bộ các khoản nợ nước ngoài thành vốn góp cổ phần tại doanh nghiệp tư nhân.', 'Tự động gia hạn thời gian trả nợ gốc mà không cần sự đồng ý của Bộ Tài chính.'] },
+  { q: 'Khi thực hiện thủ tục kiểm tra chi tiết đối với hồ sơ thanh toán dự án đầu tư xây dựng cơ bản thuộc ngân sách trung ương, kiểm toán viên cần đặc biệt lưu ý rủi ro nào dễ dẫn đến thất thoát vốn công?', options: ['Nghiệm thu khống khối lượng, khai khống khối lượng, áp sai đơn giá, thanh toán vượt dự toán hoặc vượt giá trị hợp đồng đã ký kết.', 'Doanh nghiệp tư nhân đóng cửa nghỉ lễ dài ngày làm gián đoạn tiến độ công trình.', 'Thời tiết mưa bão theo mùa làm chậm tiến độ thi công ngoài trời của công nhân.', 'Sự thay đổi mẫu mã trang trí nội thất văn phòng làm việc của Ban quản lý dự án.'] },
+  { q: 'Trong cơ cấu kiểm toán ngân sách trung ương, sự khác biệt căn bản về trọng tâm kiểm toán giữa "Nhóm đơn vị lập và phân bổ NSTW" (như Vụ Kế hoạch - Tài chính các Bộ) và "Nhóm đơn vị sử dụng NSTW" (như Tổng cục, bệnh viện, trường học) là gì?', options: ['Nhóm (1) tập trung kiểm tra tính tuân thủ, chính xác và hợp lý trong lập, phân bổ, điều hành NSNN; Nhóm (2) tập trung kiểm toán tính trung thực, hợp pháp và hiệu quả trong sử dụng kinh phí và quyết toán chi.', 'Nhóm (1) chịu trách nhiệm thu thuế trực tiếp từ người dân, còn Nhóm (2) chỉ chịu trách nhiệm chi trả lương hưu.', 'Nhóm (1) hoạt động độc lập không tuân theo pháp luật, còn Nhóm (2) chịu sự giám sát trực tiếp của Liên hợp quốc.', 'Không có bất kỳ sự khác biệt nào về nội dung và phương pháp kiểm toán giữa hai nhóm đơn vị này.'] },
+  { q: 'Khi đánh giá tính hiệu lực trong kiểm toán hoạt động ngân sách nhà nước (được minh họa qua ví dụ chương trình xây dựng nông thôn mới), tiêu chí hiệu lực phản ánh điều gì?', options: ['Mức độ thực thi quyết định bằng các hoạt động cụ thể, hoàn thành hoặc vượt các mục tiêu, chỉ tiêu định lượng đã định hướng ban đầu.', 'Tổng số tiền ngân sách tiết kiệm được sau khi cắt giảm các khoản chi thường xuyên không cần thiết.', 'Tỷ lệ giảm giá thành vật liệu xây dựng mua sắm thông qua đấu thầu rộng rãi qua mạng.', 'Mức độ hài lòng tuyệt đối của 100% người dân không có ngoại lệ trên toàn tỉnh.'] },
+  { q: 'Trong quy trình kiểm toán tuân thủ, việc đánh giá mức trọng yếu đòi hỏi kiểm toán viên phải cân nhắc yếu tố định tính nào sau đây?', options: ['Mức độ nhạy cảm xã hội – chính trị của nội dung kiểm toán, mức độ quan tâm của cơ quan lập pháp và tính rõ ràng của quy định pháp luật bị vi phạm.', 'Tổng số lượng trang giấy in được sử dụng trong quá trình lập hồ sơ kiểm toán tại hiện trường.', 'Thời gian di chuyển bằng ô tô từ trụ sở Kiểm toán nhà nước đến đơn vị được kiểm toán.', 'Tên viết tắt của các thành viên trong Đoàn kiểm toán nhà nước.'] },
+  { q: 'Xét về phương thức tiếp cận và mục tiêu tổng quát, điểm khác biệt tinh tế nhưng quan trọng giữa Kiểm toán tài chính/tuân thủ quyết toán ngân sách và Kiểm toán hoạt động ngân sách là gì?', options: ['Kiểm toán tài chính/tuân thủ tập trung xác nhận tính trung thực và tuân thủ pháp luật của số liệu quá khứ, trong khi kiểm toán hoạt động hướng tới đánh giá tính kinh tế, hiệu quả và hiệu lực để cải thiện quản trị công tương lai.', 'Kiểm toán hoạt động chỉ được thực hiện bởi các công ty kiểm toán độc lập quốc tế, còn kiểm toán quyết toán chỉ do cơ quan nhà nước thực hiện.', 'Kiểm toán tài chính không cần sử dụng bằng chứng kiểm toán, trong khi kiểm toán hoạt động hoàn toàn dựa vào phỏng vấn miệng không cần chứng từ.', 'Kiểm toán quyết toán chỉ áp dụng cho ngân sách cấp xã, còn kiểm toán hoạt động chỉ áp dụng cho ngân sách cấp trung ương.'] },
+
+  /* ===== CHƯƠNG 4 ===== */
+  { q: 'Kiểm toán hoạt động là loại hình kiểm toán nhằm mục đích gì?', options: ['Kiểm tra, đánh giá tính kinh tế, tính hiệu quả và hiệu lực trong quản lý và sử dụng tài chính, tài sản công.', 'Chỉ xác nhận tính chính xác tuyệt đối của các con số trên bảng cân đối kế toán.', 'Lập dự toán thu, chi ngân sách thay cho cơ quan tài chính nhà nước.', 'Xử phạt hành chính và truy cứu trách nhiệm hình sự đối với kế toán trưởng.'] },
+  { q: 'Theo tài liệu, các căn cứ cơ bản để thực hiện kiểm toán hoạt động gồm những gì?', options: ['Căn cứ pháp lý, hệ thống chuẩn mực kiểm toán và tiêu chí đánh giá.', 'Sách hướng dẫn kinh doanh của các doanh nghiệp tư nhân.', 'Báo cáo tài chính nội bộ chưa kiểm toán của các hộ kinh doanh cá thể.', 'Tỷ giá hối đoái do thị trường tự do ấn định hàng ngày.'] },
+  { q: 'Luật nào quy định rõ nhiệm vụ, quyền hạn của Kiểm toán nhà nước bao gồm việc thực hiện các loại hình kiểm toán, trong đó có kiểm toán hoạt động?', options: ['Luật Kiểm toán nhà nước', 'Luật Doanh nghiệp', 'Luật Thương mại', 'Luật Phá sản'] },
+  { q: 'Hệ thống chuẩn mực kiểm toán nhà nước nào của Việt Nam quy định về nguyên tắc thực hiện và chuẩn mực kiểm toán hoạt động?', options: ['CMKTNN số 300 (Nguyên tắc thực hiện KTHĐ) và CMKTNN số 3000 (Chuẩn mực kiểm toán hoạt động)', 'CMKTNN số 100 và số 200 chuyên về kiểm toán báo cáo tài chính doanh nghiệp.', 'CMKTNN số 5000 chuyên về kiểm toán công nghệ thông tin.', 'CMKTNN số 4000 chuyên về kiểm toán báo cáo quyết toán ngân sách xã.'] },
+  { q: 'Tiêu chí đánh giá trong kiểm toán hoạt động có thể dựa trên cơ sở nào sau đây?', options: ['Các mục tiêu, chỉ tiêu của chương trình, dự án được cấp có thẩm quyền phê duyệt; định mức kinh tế – kỹ thuật; hoặc thông lệ tốt trong quản lý tài chính công.', 'Sở thích cá nhân của Trưởng đoàn kiểm toán tại thời điểm kiểm tra.', 'Mức lợi nhuận kỳ vọng của các cổ đông lớn trong công ty cổ phần.', 'Biến động giá vàng miếng trên thị trường tự do.'] },
+  { q: 'Trong mô hình các bên liên quan của kiểm toán hoạt động, bên nào là "bên thực hiện kiểm toán"?', options: ['Cơ quan kiểm toán nhà nước', 'Đối tượng chịu trách nhiệm (đơn vị được kiểm toán).', 'Đối tượng sử dụng báo cáo kiểm toán (công chúng và cơ quan lập pháp).', 'Các tổ chức tín dụng quốc tế tài trợ vốn.'] },
+  { q: 'Theo tài liệu, mục tiêu tổng quát của kiểm toán hoạt động trong lĩnh vực ngân sách nhà nước hướng đến điều gì?', options: ['Thúc đẩy hiệu quả quản trị công và tăng cường trách nhiệm giải trình về tài chính công.', 'Tối đa hóa lợi nhuận thương mại cho các doanh nghiệp nhà nước.', 'Cắt giảm 100% các khoản chi đầu tư phát triển hạ tầng giao thông.', 'Thay thế hoàn toàn cơ chế thị trường bằng kế hoạch hóa tập trung.'] },
+  { q: 'Trong các yếu tố của kiểm toán hoạt động ngân sách nhà nước, yếu tố nào là nội dung trọng tâm mà cuộc kiểm toán hướng đến?', options: ['Chủ đề kiểm toán', 'Phí dịch vụ kiểm toán độc lập.', 'Thời gian nghỉ phép của kiểm toán viên.', 'Hình thức trang phục của đoàn kiểm toán.'] },
+  { q: 'Tiêu chí về tính kinh tế trong kiểm toán hoạt động đề cập đến vấn đề gì?', options: ['Sử dụng nguồn lực với chi phí thấp nhất có thể nhưng vẫn đảm bảo chất lượng yêu cầu (không lãng phí).', 'Đạt được nhiều kết quả đầu ra nhất với cùng một mức chi phí cố định.', 'Hoàn thành vượt mức 200% các chỉ tiêu doanh thu thương mại.', 'Tăng trưởng nguồn thu từ thuế xuất nhập khẩu lên mức tối đa.'] },
+  { q: 'Các hình thức bằng chứng kiểm toán được sử dụng trong kiểm toán hoạt động bao gồm những gì?', options: ['Bằng chứng dạng vật chất, bằng chứng dạng lời nói chứng thực, bằng chứng dạng tài liệu và bằng chứng dạng phân tích.', 'Bằng chứng dạng lời đồn đại trên mạng xã hội và tin nhắn cá nhân.', 'Bằng chứng dạng cảm xúc chủ quan của đối tượng được kiểm toán.', 'Bằng chứng giả định dựa trên mô hình trò chơi điện tử.'] },
+  { q: 'Mục tiêu cụ thể về đánh giá "tính hiệu quả" trong kiểm toán hoạt động nghĩa là gì?', options: ['Xem xét mức độ tối ưu đầu ra có thể đạt được khi các nguồn lực đầu vào cố định (đạt được nhiều kết quả hơn với cùng chi phí).', 'Xem xét mức độ tiết kiệm chi phí đầu vào ở mức thấp nhất có thể.', 'Kiểm tra xem đơn vị có tuân thủ đúng từng câu chữ của văn bản pháp luật hay không.', 'Xác nhận tính chính xác của số dư tiền mặt tại quỹ vào ngày kết thúc năm tài chính.'] },
+  { q: 'Mục tiêu cụ thể về đánh giá "tính hiệu lực" trong kiểm toán hoạt động phản ánh điều gì?', options: ['Mức độ hoàn thành các mục tiêu, chỉ tiêu đã định, cũng như kết quả và tác động thực tế của chương trình, dự án, chính sách đã triển khai.', 'Tổng số tiền phạt vi phạm hành chính đã nộp vào ngân sách nhà nước.', 'Tỷ lệ hoàn thành nghĩa vụ thuế thu nhập doanh nghiệp của các đơn vị.', 'Tốc độ luân chuyển hàng tồn kho tại các đơn vị sự nghiệp công lập.'] },
+  { q: 'Theo CMKTNN số 3000, chủ đề kiểm toán hoạt động có đặc điểm gì?', options: ['Không nhất thiết giới hạn ở một đơn vị, một chương trình hay nguồn tài chính cụ thể, mà có thể bao gồm các yếu tố đầu ra, kết quả và tác động xã hội – môi trường.', 'Bắt buộc phải gắn liền với một hóa đơn tài chính cụ thể có giá trị trên 1 tỷ đồng.', 'Chỉ được phép tập trung vào chi phí hành chính nội bộ của Văn phòng Chính phủ.', 'Phải do Bộ trưởng Bộ Tài chính trực tiếp phê duyệt danh mục hàng năm.'] },
+  { q: 'Khi kiểm toán hoạt động được lồng ghép trong cuộc kiểm toán báo cáo quyết toán ngân sách nhà nước, chủ đề kiểm toán hoạt động thường có đặc điểm gì?', options: ['Có phạm vi hẹp hơn, gắn với một nội dung chi tiêu cụ thể trong năm ngân sách (như hiệu quả chi đào tạo, mua sắm trang thiết bị).', 'Có quy mô lớn hơn toàn bộ chiến lược phát triển kinh tế vĩ mô của quốc gia.', 'Không cần tuân thủ bất kỳ chuẩn mực kiểm toán nhà nước nào.', 'Chỉ thực hiện đối với các doanh nghiệp tư nhân niêm yết trên sàn chứng khoán.'] },
+  { q: 'Phương pháp phỏng vấn và trao đổi trong việc thu thập bằng chứng kiểm toán hoạt động phù hợp nhất khi nào?', options: ['Khi cần làm rõ quy trình, bối cảnh và lý do dẫn đến các kết quả hoạt động (cần được hỗ trợ bởi bằng chứng tài liệu).', 'Khi cần thay thế hoàn toàn việc kiểm tra chứng từ kế toán gốc tại đơn vị.', 'Khi muốn xác định chính xác số học của các bảng cân đối tài khoản.', 'Khi thực hiện kiểm kê hiện trường kho tàng vật tư nặng.'] },
+  { q: 'Phương pháp quan sát trong kiểm toán hoạt động được sử dụng để làm gì?', options: ['Kiểm tra trực tiếp hiện trạng hoạt động, cơ sở vật chất, hoặc cách thức thực hiện một quy trình tại thời điểm kiểm toán.', 'Thay thế toàn bộ công tác kiểm tra hồ sơ thầu xây dựng cơ bản.', 'Tính toán lại số liệu lãi suất tiền gửi ngân hàng theo phương pháp phức hợp.', 'Phân tích xu hướng biến động ngân sách qua 10 năm liền.'] },
+  { q: 'Khi lập kế hoạch kiểm toán hoạt động, các phương pháp tiếp cận tổng thể có thể được lựa chọn bao gồm những gì?', options: ['Tiếp cận theo chu trình quản lý, theo đầu ra – kết quả (input – output – outcome), theo vấn đề (issue-based) hoặc theo rủi ro (risk-based).', 'Tiếp cận theo cảm tính cá nhân của kiểm toán viên mới vào ngành.', 'Tiếp cận theo thời tiết và mùa vụ trong năm tài chính.', 'Tiếp cận theo số lượng con dấu và chữ ký trên văn bản hành chính.'] },
+  { q: 'Trong quá trình tổng hợp kết quả kiểm toán hoạt động, kiểm toán viên thực hiện việc so sánh thực trạng với tiêu chí kiểm toán theo các mức độ nào?', options: ['Đạt, đạt một phần hoặc không đạt', 'Tốt, khá, trung bình hoặc yếu kém.', 'Lãi lớn, hòa vốn hoặc phá sản hoàn toàn.', 'Hợp hiến, hợp pháp hoặc trái pháp luật hình sự.'] },
+  { q: 'Nội dung báo cáo kiểm toán hoạt động ngân sách nhà nước cần phải trình bày những phần cơ bản nào?', options: ['Thông tin chung về cuộc kiểm toán, phát hiện và nhận xét kiểm toán, kết luận kiểm toán, kiến nghị kiểm toán và phản hồi của đơn vị.', 'Danh sách chi tiết tài khoản ngân hàng cá nhân của từng cán bộ nhân viên.', 'Kế hoạch kinh doanh chi tiết trong 5 năm tới của các nhà thầu phụ.', 'Bản án hình sự của tòa án đối với các đối tượng vi phạm kinh tế.'] },
+  { q: 'Hoạt động "theo dõi sau kiểm toán" đối với kiểm toán hoạt động bao gồm các công việc chủ yếu nào?', options: ['Yêu cầu báo cáo bằng văn bản, tổ chức họp làm việc hoặc phúc tra trực tiếp, và thu thập thông tin từ các bên liên quan/nguồn công khai.', 'Tự động xóa bỏ mọi kiến nghị nếu đơn vị nộp phạt hành chính ngay lập tức.', 'Chuyển giao toàn bộ quyền điều hành đơn vị sự nghiệp cho kiểm toán viên quản lý.', 'Không cần theo dõi vì kiến nghị kiểm toán chỉ mang tính tham khảo không bắt buộc.'] },
+  { q: 'Khi đánh giá tiêu chí về tính hiệu quả trong một cuộc kiểm toán hoạt động liên quan đến dự án công, kiểm toán viên thường xem xét các khía cạnh nào?', options: ['Khối lượng sản phẩm đầu ra, chất lượng so với chuẩn thiết kế, tính bền vững của môi trường và tính kịp thời của việc hoàn thành dự án.', 'Tổng số lượng biên bản họp hội đồng quản trị của công ty cung cấp vật tư.', 'Tỷ lệ đóng bảo hiểm xã hội bắt buộc của nhân viên thời vụ.', 'Mức độ chi trả cổ tức bằng tiền mặt cho các cổ đông chiến lược.'] },
+  { q: 'Xét về đặc điểm của kiểm toán hoạt động ngân sách nhà nước, phát biểu nào sau đây thể hiện chính xác bản chất của loại hình này?', options: ['Có mục tiêu đa chiều, đòi hỏi phân tích bối cảnh và điều kiện thực hiện, không nhất thiết đưa ý kiến tổng quát như kiểm toán tài chính, và linh hoạt trong xác định chủ đề.', 'Chỉ tập trung kiểm tra tính hợp pháp của hóa đơn mua bán văn phòng phẩm dưới 20 triệu đồng.', 'Bắt buộc phải đưa ra ý kiến chấp nhận toàn phần hay từ chối ý kiến đối với mọi báo cáo tài chính công.', 'Chỉ áp dụng duy nhất cho các quỹ tài chính ngoài ngân sách có quy mô nhỏ.'] },
+  { q: 'Khi thiết kế kế hoạch kiểm toán chi tiết cho một cuộc kiểm toán hoạt động, kiểm toán viên phải xác định rõ yếu tố kỹ thuật nào để thu thập bằng chứng?', options: ['Cách thức tiếp cận rủi ro, thủ tục thu thập bằng chứng đối với từng nội dung kiểm toán cụ thể, thời gian và phân công nhân sự.', 'Danh sách khách hàng thân thiết của đơn vị được kiểm toán'] }
+];
+
+/* Tự động gán answer = options[0] cho mỗi câu */
+const ALL_QUESTIONS = questionsRaw.map(q => ({ ...q, answer: q.options[0] }));
+
+/* ========== TIỆN ÍCH ========== */
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const LABELS = ['A', 'B', 'C', 'D'];
+
+/* ========== TRẠNG THÁI QUIZ ========== */
+let currentQuestions = []; // { q, options (đã xáo), correctIndex, userIndex }
+let answeredCount = 0;
+
+/* Cập nhật số câu ở màn hình bắt đầu */
+document.getElementById('bank-count').textContent = ALL_QUESTIONS.length + ' câu hỏi';
+document.getElementById('all-count').textContent = ALL_QUESTIONS.length;
+
+/* ========== BẮT ĐẦU QUIZ ========== */
+function startQuiz(n) {
+  // Chọn câu
+  let picked = [...ALL_QUESTIONS];
+  if (n && n < picked.length) {
+    picked = shuffleArray(picked).slice(0, n);
+  } else {
+    picked = shuffleArray(picked);
+  }
+
+  // Chuẩn bị từng câu với options đã xáo
+  currentQuestions = picked.map(item => {
+    const correctText = item.answer;
+    const shuffled = shuffleArray(item.options);
+    const correctIndex = shuffled.indexOf(correctText);
+    return {
+      q: item.q,
+      options: shuffled,
+      correctIndex: correctIndex,
+      userIndex: null
+    };
+  });
+
+  answeredCount = 0;
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('score-panel').classList.remove('show');
+  document.getElementById('quiz-area').classList.remove('hidden');
+  document.getElementById('total-count').textContent = currentQuestions.length;
+  document.getElementById('answered-count').textContent = '0';
+  document.getElementById('progress').style.width = '0%';
+
+  renderQuestions();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ========== RENDER ========== */
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+
+  currentQuestions.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = 'qcard-' + idx;
+
+    const num = document.createElement('span');
+    num.className = 'q-num';
+    num.textContent = 'Câu ' + (idx + 1);
+    card.appendChild(num);
+
+    const qtext = document.createElement('div');
+    qtext.className = 'q-text';
+    qtext.textContent = item.q;
+    card.appendChild(qtext);
+
+    const opts = document.createElement('div');
+    opts.className = 'options';
+
+    item.options.forEach((optText, optIdx) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      label.dataset.opt = optIdx;
+
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'q' + idx;
+      input.value = optIdx;
+      input.onchange = () => selectOption(idx, optIdx);
+
+      const lSpan = document.createElement('span');
+      lSpan.className = 'opt-label';
+      lSpan.textContent = LABELS[optIdx] + '.';
+
+      const tSpan = document.createElement('span');
+      tSpan.textContent = optText;
+
+      label.appendChild(input);
+      label.appendChild(lSpan);
+      label.appendChild(tSpan);
+      opts.appendChild(label);
+    });
+
+    card.appendChild(opts);
+
+    const fb = document.createElement('div');
+    fb.className = 'feedback';
+    fb.id = 'feedback-' + idx;
+    card.appendChild(fb);
+
+    container.appendChild(card);
+  });
+}
+
+/* ========== CHỌN ĐÁP ÁN ========== */
+function selectOption(qIdx, optIdx) {
+  const item = currentQuestions[qIdx];
+  if (item.userIndex !== null) return; // đã trả lời
+
+  item.userIndex = optIdx;
+  answeredCount++;
+  document.getElementById('answered-count').textContent = answeredCount;
+  document.getElementById('progress').style.width =
+    (answeredCount / currentQuestions.length * 100) + '%';
+
+  const card = document.getElementById('qcard-' + qIdx);
+  const optionEls = card.querySelectorAll('.option');
+  const fb = document.getElementById('feedback-' + qIdx);
+
+  const isCorrect = optIdx === item.correctIndex;
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  optionEls.forEach((el, i) => {
+    el.classList.add('disabled');
+    el.querySelector('input').disabled = true;
+    if (i === item.correctIndex) el.classList.add('correct-opt');
+    if (i === optIdx && !isCorrect) el.classList.add('wrong-opt');
+  });
+
+  fb.classList.add('show', isCorrect ? 'ok' : 'bad');
+  if (isCorrect) {
+    fb.textContent = '✓ Chính xác! Đáp án đúng là ' + LABELS[item.correctIndex] + '.';
+  } else {
+    fb.textContent = '✗ Sai. Bạn chọn ' + LABELS[optIdx] +
+      '. Đáp án đúng là ' + LABELS[item.correctIndex] + ': ' +
+      item.options[item.correctIndex];
+  }
+}
+
+/* ========== NỘP BÀI ========== */
+function submitQuiz() {
+  const unanswered = currentQuestions.filter(q => q.userIndex === null).length;
+  if (unanswered > 0) {
+    if (!confirm('Bạn còn ' + unanswered + ' câu chưa trả lời. Vẫn nộp bài?')) return;
+  }
+
+  let correct = 0;
+  let wrong = 0;
+  const wrongList = [];
+
+  currentQuestions.forEach((item, idx) => {
+    if (item.userIndex === item.correctIndex) {
+      correct++;
+    } else {
+      wrong++;
+      const userAns = item.userIndex === null
+        ? 'Chưa trả lời'
+        : LABELS[item.userIndex] + '. ' + item.options[item.userIndex];
+      wrongList.push({
+        num: idx + 1,
+        q: item.q,
+        userAns: userAns,
+        correctAns: LABELS[item.correctIndex] + '. ' + item.options[item.correctIndex]
+      });
+    }
+  });
+
+  const total = currentQuestions.length;
+  const percent = Math.round(correct / total * 100);
+
+  document.getElementById('score-percent').textContent = percent + '%';
+  document.getElementById('score-correct').textContent = correct;
+  document.getElementById('score-wrong').textContent = wrong;
+  document.getElementById('score-total').textContent = total;
+
+  const wrongSection = document.getElementById('wrong-section');
+  const wrongListEl = document.getElementById('wrong-list');
+  if (wrongList.length === 0) {
+    wrongSection.style.display = 'none';
+  } else {
+    wrongSection.style.display = 'block';
+    wrongListEl.innerHTML = '';
+    wrongList.forEach(w => {
+      const div = document.createElement('div');
+      div.className = 'wrong-item';
+      div.innerHTML =
+        '<strong>Câu ' + w.num + ':</strong> ' + w.q +
+        '<br><span style="color:#dc2626;">Bạn chọn: ' + w.userAns + '</span>' +
+        '<br><span style="color:#16a34a;">Đáp án đúng: ' + w.correctAns + '</span>';
+      wrongListEl.appendChild(div);
+    });
+  }
+
+  document.getElementById('quiz-area').classList.add('hidden');
+  document.getElementById('score-panel').classList.add('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ========== XEM LẠI ========== */
+function reviewQuiz() {
+  document.getElementById('score-panel').classList.remove('show');
+  document.getElementById('quiz-area').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
